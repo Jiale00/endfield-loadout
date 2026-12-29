@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>终末地 · 配装模拟器</title>
+<style>
+:root{
+  /* ===== 默认主题：黑色 ===== */
+  --bg:#070d13; --bg2:#0c151d; --panel:#0b1117; --panel2:#0f171e;
+  --glass:rgba(11,17,23,.62); /* 组件统一背景：同展示界面装备图标底色 */
+  --line:rgba(255,255,255,.22); --line2:rgba(255,255,255,.42);
+  --txt:#f2f8fa; --muted:#c2d4de; --cyan:#4ad7e4; --cyan-d:#1c8fa0;
+  --gold:#f2c464; --purple:#b993f5; --blue:#6fb7f2; --green:#5fd6a0;
+  --star6:#f2c464; --star5:#b993f5; --star4:#6fb7f2;
+  --armor:#7fd3ff; --gloves:#ffc27a; --kit:#a9e8c8;
+  /* 语义色（随主题切换） */
+  --grid:rgba(140,200,225,.045);
+  --glow:rgba(30,150,170,.16);
+  --glow2:rgba(30,150,170,.10);
+  --sb:rgba(74,215,228,.30);
+  --foot:rgba(194,212,222,.62);
+  --brand1:#fff;
+  --hi:rgba(74,215,228,.16);
+  --hi-soft:rgba(74,215,228,.12);
+  --on-hi:#fff;
+  --hd-bg:rgba(74,215,228,.08);
+  --gold-bg:rgba(242,196,100,.14);
+  --danger:#ff8a8a;
+  --opt-bg:#16222e; --opt-txt:#f2f8fa;
+  --mask:rgba(4,9,14,.78);
+  --card-nm:#fff;
+  --card-nm-sh:0 1px 4px rgba(0,0,0,.98),0 0 8px rgba(0,0,0,.92),0 0 14px rgba(0,0,0,.8);
+  --eq5:#f2c464; --eq6:#ff7100; --eq6-glow:rgba(255,113,0,.55);
+  --q6-bd:rgba(255,113,0,.95); --q6-glow:rgba(255,113,0,.22);
+  --q5-bd:rgba(242,196,100,.75); --q5-glow:rgba(242,196,100,.12);
+  --q4-bd:rgba(111,183,242,.65);
+  --q3-bd:rgba(95,214,160,.55);
+  --q21-bd:rgba(138,162,176,.45);
+  --scrim:11,17,23; /* 展示模式立绘遮罩的基色（随主题的底色变化） */
+  --title-sh:0 3px 18px rgba(0,0,0,.9);
+  --show-q5:rgba(242,196,100,.22); --show-q6:rgba(255,113,0,.42);
+  --on-glow:rgba(74,215,228,.55);
+  --tbh:60px; /* 顶栏高度，面板高度统一引用 */
+}
+/* ===== 主题：白色 / 护眼灰 / 米白 共用的浅色组件配色（展示模式同样生效） ===== */
+body[data-theme="white"],
+body[data-theme="gray"],
+body[data-theme="cream"]{
+  --glass:rgba(255,255,255,.74);
+  --line:rgba(22,46,60,.16); --line2:rgba(22,46,60,.32);
+  --txt:#16242f; --muted:#546b7a; --cyan:#0a8797; --cyan-d:#076775;
+  --gold:#a87206; --purple:#7a4fd0; --blue:#2c78c4; --green:#1d8a5f;
+  --star6:#a87206; --star5:#7a4fd0; --star4:#2c78c4;
+  --armor:#1f7fb8; --gloves:#b06a12; --kit:#1d8a5f;
+  --grid:rgba(20,70,95,.05);
+  --glow:rgba(10,135,151,.09);
+  --glow2:rgba(10,135,151,.06);
+  --sb:rgba(10,135,151,.32);
+  --foot:#4a616e;
+  --brand1:#0e2a36;
+  --hi:rgba(10,135,151,.14);
+  --hi-soft:rgba(10,135,151,.10);
+  --on-hi:#063f4a;
+  --hd-bg:rgba(10,135,151,.08);
+  --gold-bg:rgba(168,114,6,.13);
+  --danger:#c0392b;
+  --opt-bg:#ffffff; --opt-txt:#16242f;
+  --mask:rgba(18,40,52,.42);
+  --card-nm:#10202b;
+  --card-nm-sh:0 1px 3px rgba(255,255,255,.98),0 0 8px rgba(255,255,255,.95),0 0 12px rgba(255,255,255,.85);
+  --eq5:#a87206; --eq6:#d95f00; --eq6-glow:rgba(255,113,0,.35);
+  --q6-bd:rgba(226,98,0,.9); --q6-glow:rgba(255,113,0,.14);
+  --q5-bd:rgba(184,134,20,.85); --q5-glow:rgba(242,196,100,.18);
+  --q4-bd:rgba(44,120,196,.65);
+  --q3-bd:rgba(29,138,95,.6);
+  --q21-bd:rgba(120,145,165,.55);
+  --title-sh:0 2px 14px rgba(255,255,255,.95),0 0 6px rgba(255,255,255,.85);
+  --show-q5:rgba(184,134,20,.20); --show-q6:rgba(217,95,0,.26);
+  --on-glow:rgba(10,135,151,.40);
+}
+/* 各浅色主题只差底色与玻璃透明度 */
+body[data-theme="white"]{--bg:#ffffff; --bg2:#f1f5f8; --glass:rgba(255,255,255,.78); --scrim:255,255,255}
+body[data-theme="gray"]{--bg:#d4dcd7; --bg2:#c9d3cd; --glass:rgba(250,252,251,.72); --scrim:212,220,215}
+body[data-theme="cream"]{--bg:#f5efe1; --bg2:#ece5d2; --glass:rgba(255,252,244,.74); --scrim:245,239,225}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"PingFang SC","Microsoft YaHei",-apple-system,"Segoe UI",sans-serif;
+  background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%,var(--glow),transparent 62%),
+    radial-gradient(ellipse 60% 45% at 50% 108%,var(--glow2),transparent 60%),
+    linear-gradient(var(--grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:auto,auto,40px 40px,40px 40px;
+}
+/* ===== full-page operator splash background ===== */
+.bg-layer{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:var(--bg)}
+.bg-layer img{width:100%;height:100%;object-fit:contain;object-position:center 6%;
+  opacity:var(--bg-op,.95);transition:opacity .25s,transform .35s}
+/* 中间放大铺满：以人物为中心放大，完整不裁头 */
+.bg-layer.mode-cover img{object-fit:contain;object-position:center 8%;
+  transform:scale(1.32);transform-origin:center 42%}
+.bg-layer .bg-mask{position:absolute;inset:0;opacity:var(--mask-o,.78);transition:opacity .25s;
+  background:
+    linear-gradient(90deg,rgba(var(--scrim),.9) 0%,rgba(var(--scrim),.18) 30%,rgba(var(--scrim),.12) 70%,rgba(var(--scrim),.9) 100%),
+    linear-gradient(180deg,rgba(var(--scrim),.45) 0%,transparent 16%,transparent 74%,rgba(var(--scrim),.88) 100%)}
+.bg-layer.off{display:none}
+/* 主页面不显示立绘背景，仅在展示模式显示 */
+body:not(.show-mode) .bg-layer{display:none!important}
+button,input,select{font-family:inherit;color:inherit}
+button{cursor:pointer}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:var(--sb);border-radius:3px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ===== top bar ===== */
+.topbar{
+  min-height:60px;display:flex;align-items:center;flex-wrap:wrap;
+  gap:8px clamp(8px,1.2vw,16px);padding:8px clamp(10px,1.6vw,22px);
+  background:transparent;
+  border-bottom:1px solid var(--line2);position:relative;z-index:30;
+}
+.brand{display:flex;align-items:baseline;gap:10px;flex:1;min-width:max-content}
+.brand .cn{white-space:nowrap}
+.topbar.stacked .brand{flex:1 0 100%}
+.brand .en{font-size:11px;letter-spacing:3px;color:var(--cyan);font-weight:700}
+.brand .cn{font-size:20px;font-weight:800;letter-spacing:2px;
+  background:linear-gradient(90deg,var(--brand1),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand .tag{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:2px 8px;
+  clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.tb-group{display:flex;align-items:center;gap:8px;flex:none}
+.btn{
+  background:var(--glass);border:1px solid var(--line2);color:var(--txt);
+  padding:7px 14px;font-size:13px;font-weight:600;letter-spacing:.5px;
+  clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);
+  transition:.15s;white-space:nowrap
+}
+.btn:hover{background:var(--hi);border-color:var(--cyan);color:var(--on-hi)}
+.btn.primary{background:linear-gradient(135deg,var(--cyan-d),var(--cyan));color:#fff;border:none;font-weight:800}
+.btn.primary:hover{filter:brightness(1.12)}
+.btn.ghost{background:transparent;border-color:var(--line)}
+.btn.sm{padding:5px 10px;font-size:12px}
+/* 顶栏按钮与下拉框统一高度，避免方案下拉等比按钮高 */
+.topbar .btn{height:30px;display:inline-flex;align-items:center;justify-content:center;padding-top:0;padding-bottom:0;line-height:1}
+.topbar select.sel{height:30px;font-size:12px;font-weight:600;letter-spacing:.5px;padding-top:0;padding-bottom:0}
+select.sel{background:var(--glass);border:1px solid var(--line2);padding:7px 10px;font-size:13px;outline:none;color:var(--txt);
+  clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+select.sel option{background:var(--opt-bg);color:var(--opt-txt)}
+
+/* ===== layout ===== */
+.wrap{width:100%;margin:0 auto;
+  padding:clamp(10px,1vw,16px) clamp(12px,1.6vw,24px);
+  height:calc(100vh - var(--tbh) - 34px);
+  display:grid;
+  grid-template-columns:clamp(210px,18vw,320px) clamp(340px,32vw,520px) clamp(210px,18vw,320px);
+  justify-content:center;
+  gap:clamp(12px,1.2vw,18px);align-items:stretch}
+@media(max-width:820px){
+  /* 只有窄到放不下三栏（<=820px）才单栏堆叠，右栏装备配置不再被挤到下面 */
+  .wrap{height:auto;grid-template-columns:minmax(0,1fr)}
+  .col-left,.col-center,.col-right{position:static;height:auto;max-height:none}
+  .pk-list{max-height:min(440px,55vh)}
+}
+@media(min-width:1900px){
+  .wrap{max-width:2200px}
+}
+/* 三栏并排时锁定单屏，三栏内部各自滚动，主界面不出现整体滚动（821px 起保持三栏，不把右栏挤到下面） */
+@media(min-width:821px){
+  body{overflow:hidden}
+  /* 主界面顶栏至少与下面三栏整体同宽并居中；按钮放不下时先向两侧视口空余空间扩展，整屏都放不下才换行堆叠 */
+  body:not(.show-mode) .topbar{
+    width:fit-content;
+    min-width:calc(clamp(210px,18vw,320px)*2 + clamp(340px,32vw,520px) + 2*clamp(12px,1.2vw,18px));
+    max-width:calc(100% - 2*clamp(12px,1.6vw,24px));
+    margin:0 auto;
+  }
+  /* 干员库撑满左栏剩余高度，与装备配置 / 选装备面板底部齐平 */
+  .col-left>.panel:first-child{flex:none}
+  .col-left>.panel:last-child{flex:1;min-height:0;display:flex;flex-direction:column}
+  .col-left>.panel:last-child .roster{flex:1;min-height:0;max-height:none}
+}
+
+.panel{
+  background:transparent;
+  border:1px solid var(--line);position:relative;
+  clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);
+}
+.panel-hd{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;
+  border-bottom:1px solid var(--line);background:transparent}
+.panel-hd h2{font-size:13px;font-weight:700;letter-spacing:2px;color:var(--cyan);display:flex;align-items:center;gap:8px}
+.panel-hd h2::before{content:"";width:3px;height:14px;background:var(--cyan);display:inline-block}
+.panel-hd .hint{font-size:11px;color:var(--muted)}
+
+/* ===== left: squad & roster ===== */
+.col-left{position:relative;display:flex;flex-direction:column;gap:14px;height:100%;min-height:0}
+.squad-slots{padding:12px;display:flex;flex-direction:column;gap:10px}
+.slot{
+  display:flex;align-items:center;gap:10px;padding:7px 8px;cursor:pointer;
+  background:transparent;border:1px solid var(--line);position:relative;transition:.15s;
+  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)
+}
+.slot:hover{border-color:var(--cyan)}
+.slot.active{border-color:var(--cyan);background:var(--hi);box-shadow:inset 3px 0 var(--cyan)}
+.slot .av{width:48px;height:48px;flex:none;background:transparent;border:1px solid var(--line2);overflow:hidden;position:relative}
+.slot .av img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.slot .av.empty{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:20px}
+.slot .info{min-width:0;flex:1}
+.slot .nm{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .sub{font-size:11px;color:var(--muted);display:flex;gap:6px;align-items:center;margin-top:2px}
+.slot .pos{font-size:10px;color:var(--cyan);position:absolute;top:3px;right:7px;letter-spacing:1px}
+.stars{letter-spacing:1px;font-size:11px}
+.star6{color:var(--star6)}.star5{color:var(--star5)}.star4{color:var(--star4)}
+/* 装备 5★ 金色；武器 6★ 橙色（终末地原色 #ff7100） */
+.eq-star5{color:var(--eq5)}
+.eq-star6{color:var(--eq6);text-shadow:0 0 8px var(--eq6-glow)}
+
+.roster{padding:10px;max-height:clamp(100px,26vh,290px);overflow-y:auto}
+.roster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.r-cell{aspect-ratio:1;position:relative;cursor:pointer;border:1px solid var(--line);background:transparent;overflow:hidden;transition:.12s}
+.r-cell:hover{border-color:var(--cyan);transform:scale(1.06);z-index:2}
+.r-cell img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.r-cell .r-star{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:9px;
+  background:linear-gradient(transparent,rgba(6,12,18,.92));padding-bottom:2px}
+/* 深色星标的深色小条上提亮星级颜色，浅底仍用深色 */
+.r-cell .r-star.star6,.show-avatars .sa-star.star6{color:#f2c464}
+.r-cell .r-star.star5,.show-avatars .sa-star.star5{color:#c4a3ff}
+.r-cell .r-star.star4,.show-avatars .sa-star.star4{color:#8ec5f5}
+.r-cell.on{border:2px solid var(--cyan)}
+/* 已在队伍其它位置的干员：虚化并标出所在位号 */
+.r-cell.used{border-style:dashed}
+.r-cell.used img{filter:grayscale(.6) brightness(.72);opacity:.72}
+.r-cell .r-pos{position:absolute;top:2px;left:2px;z-index:2;font-size:9px;line-height:1;padding:2px 4px;
+  background:rgba(6,12,18,.85);color:var(--cyan);font-weight:700;letter-spacing:.5px}
+
+/* ===== center: operator caption + equip slots ===== */
+.col-center{position:relative;height:100%;min-height:0;display:flex}
+.col-center>.panel{flex:1;min-height:0;display:flex;flex-direction:column}
+.stage{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+.op-banner{padding:clamp(10px,1.4vh,16px) 18px clamp(10px,1.2vh,14px);border-bottom:1px solid var(--line);
+  background:transparent;flex:none}
+.op-banner .cn{font-size:clamp(22px,2.6vh,30px);font-weight:800;letter-spacing:2px}
+.op-banner .en{font-size:11px;letter-spacing:3px;color:var(--cyan);margin-top:2px}
+.op-banner .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:clamp(6px,.8vh,10px)}
+.badge{font-size:11px;padding:3px 9px;border:1px solid var(--line2);background:transparent;letter-spacing:1px}
+.badge.st{font-weight:700}
+
+.eq-pane{padding:clamp(10px,1.5vh,16px);display:flex;flex-direction:column;gap:clamp(8px,1vh,12px);flex:1;min-height:0}
+.eq-title{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:clamp(6px,.8vh,10px);flex:none}
+.eq-title .t{font-size:14px;font-weight:700;letter-spacing:2px}
+.eq-title .s{font-size:11px;color:var(--muted)}
+.slots-grid{display:flex;flex-direction:column;gap:clamp(6px,.9vh,10px);flex:1;min-height:0;overflow-y:auto;padding-right:2px}
+.eslot{
+  display:flex;align-items:center;gap:12px;padding:clamp(6px,.9vh,9px) 12px;cursor:pointer;position:relative;flex:1;min-height:68px;
+  background:transparent;border:1px solid var(--line);transition:.15s;
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)
+}
+/* 已装备时，槽位右侧显示属性摘要；卸下按钮放在同列底部，不遮文字 */
+.eslot .side{display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;gap:2px;flex:none;max-width:44%;min-width:0;padding-bottom:1px}
+.eslot .attrs{display:flex;flex-direction:column;align-items:flex-end;gap:1px;max-width:100%;min-width:0;
+  font-size:10px;line-height:1.3;color:var(--muted);text-align:right;pointer-events:none;margin-top:6px}
+.eslot .attrs .at-line{display:flex;align-items:baseline;justify-content:flex-end;gap:4px;max-width:100%;white-space:nowrap}
+.eslot .attrs .at-line span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.eslot .attrs .at-line b{flex:none;color:var(--txt);font-weight:700}
+.eslot .attrs .at-line.at-main span{color:var(--cyan);font-weight:700}
+.eslot .attrs .at-line.at-skill span{color:var(--muted)}
+.eslot .side .clr{position:static;right:auto;bottom:auto;padding:0 6px;font-size:10px;line-height:15px;height:15px;flex:none}
+.eslot:hover{border-color:var(--cyan);background:var(--hi-soft)}
+.eslot.sel{border-color:var(--cyan);box-shadow:inset 3px 0 var(--cyan);background:var(--hi)}
+.eslot .role-tag{position:absolute;top:4px;right:9px;font-size:10px;letter-spacing:1px;color:var(--muted)}
+.eslot .ico{width:clamp(44px,6.2vh,58px);height:clamp(44px,6.2vh,58px);flex:none;background:transparent;
+  border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.eslot .ico img{max-width:96%;max-height:96%;object-fit:contain}
+.eslot .ico.empty{color:var(--muted);font-size:22px;border-style:dashed}
+.eslot .meta{flex:1;min-width:0}
+.eslot .meta .lb{font-size:10px;color:var(--cyan);letter-spacing:2px;font-weight:700}
+.eslot .meta .nm{font-size:15px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eslot .meta .ex{font-size:11px;color:var(--muted);margin-top:2px;display:flex;gap:8px;align-items:center}
+.eslot .clr{position:absolute;right:8px;bottom:8px;font-size:11px;color:var(--muted);
+  border:1px solid var(--line);padding:2px 7px;opacity:0;transition:.15s;background:var(--glass)}
+.eslot:hover .clr{opacity:1}
+.eslot .clr:hover{color:var(--danger);border-color:var(--danger)}
+.q6{border-color:var(--q6-bd)!important;box-shadow:inset 0 0 18px var(--q6-glow)}
+.q5{border-color:var(--q5-bd)!important;box-shadow:inset 0 0 18px var(--q5-glow)}
+.q4{border-color:var(--q4-bd)!important}
+.q3{border-color:var(--q3-bd)!important}
+.q2,.q1{border-color:var(--q21-bd)!important}
+.set-bonus{flex:none;margin-top:auto;border-top:1px solid var(--line);
+  padding:clamp(8px,1vh,12px) clamp(10px,1.5vh,16px)}
+.set-bonus .hd{font-size:12px;color:var(--cyan);letter-spacing:2px;font-weight:700;margin-bottom:6px}
+.set-body{display:flex;align-items:flex-start;gap:10px}
+.set-chips{display:flex;flex-wrap:wrap;gap:6px;flex:0 1 auto;max-width:48%}
+.set-desc{flex:1 1 0;min-width:0;font-size:11px;line-height:1.65;color:var(--txt);white-space:pre-line}
+.set-desc:empty{display:none}
+.set-desc .sd-tag{color:var(--gold);font-weight:700;margin-right:4px}
+.set-desc .sd-none{color:var(--muted)}
+.chip{font-size:11px;padding:4px 9px;border:1px solid var(--line);background:transparent;color:var(--muted)}
+.chip.on{border-color:var(--gold);color:var(--gold);background:var(--gold-bg);font-weight:700}
+
+/* ===== right: picker ===== */
+.col-right{position:relative;display:flex;flex-direction:column;height:100%;min-height:0}
+.picker{padding:14px;display:flex;flex-direction:column;gap:11px;overflow:hidden;flex:1;min-height:0}
+#pkBody{flex:1;min-height:0}
+.pk-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:40px 16px;text-align:center;color:var(--muted);font-size:13px;line-height:2}
+.pk-empty .big{font-size:40px;color:var(--cyan);opacity:.5;margin-bottom:10px}
+.pk-tools{display:flex;flex-direction:column;gap:8px}
+.pk-tools input{width:100%;background:var(--glass);border:1px solid var(--line2);padding:9px 12px;font-size:13px;outline:none;color:var(--txt)}
+.pk-tools input::placeholder{color:var(--muted)}
+.pk-tools input:focus{border-color:var(--cyan)}
+.pk-filters{display:flex;gap:6px;flex-wrap:wrap}
+.fbtn{font-size:11px;padding:5px 10px;background:var(--glass);border:1px solid var(--line);color:var(--muted);
+  clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
+.fbtn.on{background:var(--hi);border-color:var(--cyan);color:var(--on-hi);font-weight:700}
+.pk-count{font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+.pk-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow-y:auto;padding-right:4px;align-content:start;flex:1;min-height:0}
+.pk-item{background:transparent;border:1px solid var(--line);padding:0;text-align:center;cursor:pointer;
+  position:relative;transition:.12s;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+.pk-item:hover{border-color:var(--cyan);background:var(--hi-soft);transform:translateY(-2px)}
+.pk-item.equipped{border-color:var(--gold);background:var(--gold-bg)}
+.pk-item .ic{height:clamp(88px,9.5vh,114px);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pk-item .ic img{max-width:100%;max-height:100%;object-fit:contain}
+.pk-item .ic.art img{height:100%;width:100%;object-fit:cover;object-position:top center}
+.pk-item .nm{position:absolute;left:0;right:0;bottom:0;z-index:2;margin:0;padding:10px 4px 5px;
+  font-size:clamp(10px,.8vw,12px);font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  color:var(--card-nm);background:none;text-shadow:var(--card-nm-sh)}
+.pk-item .sub{display:none}
+.pk-item .fit{position:absolute;top:3px;left:3px;z-index:3;font-size:9px;background:#0a8797;color:#fff;
+  padding:1px 4px;font-weight:800;border-radius:2px}
+.pk-item .eq-mark{position:absolute;top:3px;right:3px;z-index:3;font-size:9px;background:#f2c464;color:#3a2700;
+  padding:1px 4px;font-weight:800;border-radius:2px}
+.pk-item .star{display:none}
+
+/* ===== 属性悬浮提示 ===== */
+.attr-tip{position:fixed;left:0;top:0;z-index:90;display:none;width:min(340px,calc(100vw - 24px));max-height:min(72vh,580px);overflow-y:auto;
+  padding:11px 12px;background:var(--glass);border:1px solid var(--line2);box-shadow:0 12px 36px rgba(4,12,20,.30);
+  backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);
+  font-size:11px;line-height:1.65;color:var(--txt);pointer-events:none;
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.attr-tip.show{display:block}
+.attr-tip .tt-hd{display:flex;align-items:center;gap:8px;font-size:13px}
+.attr-tip .tt-hd b{font-weight:800;letter-spacing:.5px;color:var(--txt)}
+.attr-tip .tt-star{font-size:10px;letter-spacing:-1px}
+.attr-tip .tt-star.star6{color:var(--star6)}
+.attr-tip .tt-star.star5{color:var(--star5)}
+.attr-tip .tt-star.star4{color:var(--star4)}
+.attr-tip .tt-sub{font-size:10.5px;color:var(--muted);margin:1px 0 5px}
+.attr-tip .tt-sec{font-size:10.5px;font-weight:700;color:var(--cyan);letter-spacing:1px;margin:7px 0 3px;
+  border-top:1px dashed var(--line);padding-top:6px}
+.attr-tip .tt-sec em{font-style:normal;font-weight:400;color:var(--muted);letter-spacing:0;margin-left:4px}
+.attr-tip .tt-stats{display:flex;align-items:baseline;gap:7px}
+.attr-tip .tt-stats span{color:var(--muted)}
+.attr-tip .tt-stats b{font-size:15px;font-weight:800;color:var(--txt)}
+.attr-tip .tt-stats em{font-style:normal;color:var(--muted);font-size:10px;margin-left:auto}
+.attr-tip .tt-row{display:flex;justify-content:space-between;gap:10px}
+.attr-tip .tt-row span{color:var(--muted)}
+.attr-tip .tt-row b{font-weight:700;white-space:nowrap}
+.attr-tip .tt-skill{margin-top:4px}
+.attr-tip .tt-sk-nm{font-weight:700;color:var(--txt)}
+.attr-tip .tt-pot{font-size:9px;color:var(--gold);border:1px solid var(--gold);padding:0 4px;margin-left:5px;vertical-align:1px;font-weight:400}
+.attr-tip .tt-sk-ds{color:var(--muted);white-space:pre-line;margin-top:1px}
+.attr-tip .tt-suit{color:var(--txt);white-space:pre-line}
+.attr-tip .tt-none{color:var(--muted)}
+
+/* ===== modal ===== */
+.mask{position:fixed;inset:0;background:var(--mask);z-index:60;display:none;align-items:center;justify-content:center;padding:20px;
+  backdrop-filter:blur(9px) saturate(1.15);-webkit-backdrop-filter:blur(9px) saturate(1.15)}
+.mask.show{display:flex}
+/* 弹窗本体也用磨砂玻璃：半透明毛玻璃底 + 内描边，避免背后文字透上来影响阅读 */
+.modal{width:min(560px,100%);max-height:86vh;overflow:auto;padding:22px;
+  background:var(--glass);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
+  border:1px solid var(--line2);box-shadow:0 18px 50px rgba(4,12,20,.28)}
+.modal h3{font-size:16px;color:var(--cyan);letter-spacing:2px;margin-bottom:14px}
+.modal textarea{width:100%;height:180px;background:var(--glass);border:1px solid var(--line2);padding:10px;font-size:12px;color:var(--txt);
+  font-family:ui-monospace,Consolas,monospace;resize:vertical;outline:none}
+.modal .row{display:flex;gap:8px;margin-top:12px;justify-content:flex-end;flex-wrap:wrap}
+.modal p{font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:10px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--glass);backdrop-filter:blur(4px);
+  border:1px solid var(--cyan);padding:10px 22px;font-size:13px;z-index:90;display:none;color:var(--cyan);
+  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.toast.show{display:block}
+.footer{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--foot);padding:4px 0 10px;letter-spacing:1px}
+.footer .footer-ver{white-space:nowrap}
+.footer .footer-sep{opacity:.6}
+.footer .footer-src{white-space:nowrap}
+.footer .footer-link{color:var(--cyan);text-decoration:underline;text-underline-offset:2px;cursor:pointer;transition:color .15s;white-space:nowrap}
+.footer .footer-link:hover{color:var(--txt,#e8eef7)}
+
+/* ===== showcase mode ===== */
+/* 展示模式叠在立绘上：跟随主题变量（黑色主题即原来的深色玻璃 + 亮青高亮） */
+body.show-mode .wrap{display:block;max-width:none;padding:0;height:auto}
+body.show-mode .col-left,body.show-mode .col-right{display:none}
+body.show-mode .col-center{position:static;height:auto;display:block}
+body.show-mode .col-center .panel{display:block;height:auto;background:none;border:none;clip-path:none;backdrop-filter:none;min-height:calc(100vh - var(--tbh))}
+body.show-mode .panel-hd,body.show-mode .eq-title,body.show-mode .set-bonus{display:none}
+body.show-mode .bg-layer .bg-mask{opacity:.16!important;
+  background:linear-gradient(90deg,rgba(var(--scrim),.55) 0%,transparent 26%,transparent 76%,rgba(var(--scrim),.55) 100%)}
+body.show-mode .stage{display:block;min-height:calc(100vh - var(--tbh))}
+body.show-mode .op-banner{position:fixed;left:clamp(14px,2.4vw,44px);bottom:clamp(16px,2.4vw,40px);z-index:6;background:none;border:none;padding:0;pointer-events:none}
+body.show-mode .op-banner .cn{font-size:clamp(24px,3vw,46px);text-shadow:var(--title-sh)}
+body.show-mode .op-banner .badges .badge{background:var(--glass)}
+body.show-mode .eq-pane{position:fixed;right:clamp(12px,2.2vw,40px);top:calc(var(--tbh) + (100vh - var(--tbh)) / 2);transform:translateY(-50%);z-index:6;padding:0;background:none;display:flex;flex:none}
+body.show-mode .slots-grid{gap:clamp(8px,1vw,16px);flex:none}
+body.show-mode .eslot{width:clamp(88px,8vw,132px);height:clamp(88px,8vw,132px);min-height:0;flex:none;
+  padding:0;flex-direction:column;justify-content:center;gap:0;
+  background:var(--glass);backdrop-filter:blur(4px);cursor:default;border-width:1px;
+  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+body.show-mode .eslot.sel{box-shadow:none}
+body.show-mode .eslot:hover{border-color:var(--cyan);background:var(--hi-soft)}
+body.show-mode .eslot .ico{width:100%;height:100%;flex:none;border:none;background:none}
+body.show-mode .eslot .ico img{max-width:100%;max-height:100%}
+body.show-mode .eslot .ico.empty{font-size:clamp(20px,2vw,30px)}
+body.show-mode .eslot .meta{position:absolute;left:0;right:0;bottom:0;z-index:2;
+  display:block;width:100%;text-align:center;min-width:0;padding:10px 4px 5px;background:none}
+body.show-mode .eslot .meta .lb,body.show-mode .eslot .meta .ex,
+body.show-mode .eslot .role-tag,body.show-mode .eslot .clr,body.show-mode .eslot .side{display:none}
+body.show-mode .eslot .meta .nm{font-size:clamp(10px,.8vw,13px);font-weight:700;line-height:1.25;margin:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--card-nm);
+  text-shadow:var(--card-nm-sh)}
+body.show-mode .eslot.q5{box-shadow:0 0 18px var(--show-q5),inset 0 0 16px var(--q5-glow)}
+body.show-mode .eslot.q6{box-shadow:0 0 22px var(--show-q6),inset 0 0 18px var(--q6-glow)}
+body.show-mode .footer{display:none}
+@media(max-height:600px){
+  body.show-mode .eslot{width:clamp(76px,13vh,104px);height:clamp(76px,13vh,104px)}
+  body.show-mode .slots-grid{gap:6px}
+}
+@media(max-width:640px){
+  body.show-mode .op-banner .cn{font-size:24px}
+  body.show-mode .eq-pane{right:10px}
+  body.show-mode .eslot{width:82px;height:82px}
+  body.show-mode .eslot .meta .nm{font-size:11px}
+}
+/* 展示模式：整条顶栏隐藏，右上角悬浮「导出图片 / 退出展示」按钮组 */
+body.show-mode .topbar{display:none}
+.show-actions{display:none}
+body.show-mode .show-actions,body.show-all .show-actions{display:flex;gap:8px;position:fixed;top:clamp(12px,2vh,22px);right:clamp(12px,2vw,26px);z-index:50}
+/* 展示模式左上角：干员头像切换条（竖列） */
+.show-avatars{display:none}
+body.show-mode .show-avatars{display:flex;flex-direction:column;align-items:center;
+  gap:clamp(6px,.8vh,12px);
+  position:fixed;left:clamp(12px,2.2vw,40px);top:calc(var(--tbh) + clamp(10px,1.4vw,22px));z-index:7;
+  max-height:calc(100vh - var(--tbh) - 120px);overflow-y:auto;padding:2px}
+.show-avatars .sa{width:clamp(40px,4vw,60px);height:clamp(40px,4vw,60px);cursor:pointer;position:relative;
+  border:1px solid var(--line2);background:var(--glass);overflow:hidden;transition:.15s;
+  clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.show-avatars .sa img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.show-avatars .sa:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.show-avatars .sa.on{border:2px solid var(--cyan);box-shadow:0 0 14px var(--on-glow)}
+.show-avatars .sa .sa-star{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:9px;
+  background:linear-gradient(transparent,rgba(6,12,18,.92));padding-bottom:2px}
+/* ===== 全部展示：四人配装总览 ===== */
+.allshow-grid{display:none}
+body.show-all .allshow-grid{display:grid;position:fixed;inset:0;z-index:40;
+  grid-template-columns:repeat(4,minmax(0,var(--as-col,300px)));grid-auto-rows:auto;
+  justify-content:center;align-content:safe center;align-items:start;
+  gap:clamp(10px,1.1vw,18px);
+  padding:clamp(16px,2vw,28px);
+  background:radial-gradient(ellipse 80% 50% at 50% -10%,var(--glow),transparent 62%),var(--bg);
+  overflow:auto}
+body.show-all .wrap,body.show-all .topbar,body.show-all .show-avatars,
+body.show-all .footer,body.show-all .bg-layer{display:none!important}
+.allshow-grid .as-card{position:relative;display:flex;flex-direction:column;overflow:hidden;
+  background:var(--glass);border:1px solid var(--line2);backdrop-filter:blur(8px);
+  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.allshow-grid .as-card.empty{align-items:center;justify-content:center;color:var(--muted);font-size:13px;letter-spacing:1px;text-align:center;line-height:1.8}
+.allshow-grid .as-hero{flex:none;padding:clamp(10px,1.1vw,16px) clamp(10px,1vw,14px) clamp(8px,.9vw,12px);
+  background:var(--hi-soft);border-bottom:1px solid var(--line)}
+.allshow-grid .as-hd{display:flex;align-items:center;gap:10px}
+.allshow-grid .as-av{width:clamp(40px,3.6vw,58px);height:clamp(40px,3.6vw,58px);object-fit:cover;object-position:top center;flex:none;
+  border:1px solid var(--line2);background:var(--bg2)}
+.allshow-grid .as-id{min-width:0}
+.allshow-grid .as-nm{font-size:clamp(16px,1.5vw,25px);font-weight:800;letter-spacing:1px;line-height:1.15;color:var(--txt);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.allshow-grid .as-sub{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:clamp(10px,.78vw,12px);
+  color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.allshow-grid .as-slots{display:flex;flex-direction:column;gap:clamp(5px,.7vh,9px);
+  padding:clamp(7px,.8vw,12px) clamp(8px,.9vw,14px) clamp(9px,1vw,15px)}
+.allshow-grid .as-slot{display:flex;align-items:center;gap:clamp(7px,.65vw,11px);
+  padding:clamp(4px,.5vh,7px) clamp(6px,.5vw,10px);background:var(--hi-soft);border:1px solid var(--line);min-width:0}
+.allshow-grid .as-lb{flex:none;width:clamp(30px,2.6vw,44px);text-align:center;font-size:clamp(9px,.72vw,11px);
+  color:var(--muted);letter-spacing:.5px}
+.allshow-grid .as-ico{width:clamp(34px,4.8vh,56px);height:clamp(34px,4.8vh,56px);flex:none;display:flex;align-items:center;justify-content:center;
+  background:var(--bg2);border:1px solid var(--line2);overflow:hidden}
+.allshow-grid .as-ico img{max-width:100%;max-height:100%;object-fit:contain}
+.allshow-grid .as-ico.empty{font-size:clamp(14px,1.6vh,20px);color:var(--muted)}
+.allshow-grid .as-slot.q6 .as-ico{border-color:var(--q6-bd);box-shadow:0 0 10px var(--q6-glow)}
+.allshow-grid .as-slot.q5 .as-ico{border-color:var(--q5-bd);box-shadow:0 0 8px var(--q5-glow)}
+.allshow-grid .as-info{min-width:0;display:flex;flex-direction:column;gap:2px}
+.allshow-grid .as-inm{font-size:clamp(12px,.92vw,15px);font-weight:700;color:var(--txt);line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.allshow-grid .as-inm.muted{color:var(--muted);font-weight:500}
+.allshow-grid .as-iex{display:flex;align-items:center;gap:5px;font-size:clamp(9px,.7vw,11px);color:var(--muted);
+  line-height:1.2;white-space:nowrap;overflow:hidden}
+@media(max-width:900px){
+  body.show-all .allshow-grid{grid-template-columns:repeat(2,minmax(0,var(--as-col,300px)))}
+}
+
+/* ===== 无图版：来源图片加载中/失败时显示本地阴影占位图层 ===== */
+img[data-ph]{background-image:var(--ph);background-position:center;background-repeat:no-repeat;background-size:contain}
+img[data-ph].ph-ok{background-image:none}
+</style>
+</head>
+<body>
+<div class="bg-layer mode-cover" id="bgLayer">
+  <img id="bgImg" alt="">
+  <div class="bg-mask"></div>
+</div>
+<div class="topbar">
+  <div class="brand">
+    <span class="cn">终末地 - 配装模拟</span>
+  </div>
+  <div class="tb-group">
+    <select class="sel" id="planSel" title="切换方案"></select>
+    <button class="btn sm" id="newPlan">+ 新方案</button>
+    <button class="btn sm" id="renPlan">重命名</button>
+    <button class="btn sm" id="delPlan">删除</button>
+  </div>
+  <div class="tb-group tb-main">
+    <button class="btn sm" id="loadPreset" title="只载入女管理员一人，并套用其预设武器与装备">载入「管理员」</button>
+    <button class="btn sm" id="exportBtn">导出配装码</button>
+    <button class="btn sm" id="importBtn">导入配装码</button>
+    <button class="btn sm" id="resetBtn">清空装备</button>
+    <select class="sel" id="themeSel" title="切换页面主题">
+      <option value="white">白色</option>
+      <option value="dark">黑色</option>
+      <option value="gray">护眼灰</option>
+      <option value="cream">米白</option>
+    </select>
+    <button class="btn sm primary" id="showBtn" title="干员展示：单人立绘与配装（Esc 退出）">干员展示</button>
+    <button class="btn sm primary" id="showAllBtn" title="全部展示：四人配装与武器总览（Esc 退出）">全部展示</button>
+  </div>
+</div>
+<div class="show-actions" id="showActions">
+  <button class="btn sm" id="exportShow" title="把当前展示页面导出为 PNG 图片">导出图片</button>
+  <button class="btn sm primary" id="exitShow" title="退出展示（Esc）">退出展示</button>
+</div>
+
+<div class="wrap">
+  <!-- LEFT -->
+  <div class="col-left">
+    <div class="panel">
+      <div class="panel-hd"><h2>出战队伍</h2><span class="hint">4人</span></div>
+      <div class="squad-slots" id="squadSlots"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-hd"><h2>干员库</h2><span class="hint">点击换上当前位</span></div>
+      <div class="roster"><div class="roster-grid" id="roster"></div></div>
+    </div>
+  </div>
+
+  <!-- CENTER -->
+  <div class="col-center">
+    <div class="panel">
+      <div class="panel-hd"><h2>装备配置</h2>
+        <span class="hint" id="centerHint">点击右侧槽位选择装备</span>
+      </div>
+      <div class="stage">
+        <div class="op-banner">
+          <div class="cn" id="opCn">—</div>
+          <div class="badges" id="opBadges"></div>
+        </div>
+        <div class="eq-pane">
+          <div class="eq-title"><span class="t">装备栏</span><span class="s" id="eqSummary"></span></div>
+          <div class="slots-grid" id="slots"></div>
+        </div>
+      </div>
+      <!-- 套装激活 / 未穿戴提示：吸附在「装备配置」面板底部，页面变矮也始终可见 -->
+      <div class="set-bonus">
+        <div class="hd">套装激活（同前缀 ≥3 件）</div>
+        <div class="set-body">
+          <div class="set-chips" id="setChips"></div>
+          <div class="set-desc" id="setDesc"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="col-right">
+    <div class="panel picker" id="picker">
+      <div class="panel-hd" style="margin:-14px -14px 2px"><h2 id="pkTitle">物品选择</h2><span class="hint" id="pkHint"></span></div>
+      <div class="pk-empty" id="pkEmpty"><div class="big">◈</div>点击左侧装备槽位<br>选择武器或装备</div>
+      <div id="pkBody" style="display:none;flex-direction:column;gap:10px;overflow:hidden">
+        <div class="pk-tools">
+          <input id="pkSearch" placeholder="搜索名称 / 拼音 / 套组…" autocomplete="off">
+          <div class="pk-filters" id="pkFilters"></div>
+        </div>
+        <div class="pk-count"><span id="pkCount"></span><label style="cursor:pointer"><input type="checkbox" id="onlyFit" checked style="vertical-align:middle"> 仅显示适配武器</label></div>
+        <div class="pk-list" id="pkList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="show-avatars" id="showAvatars" title="点击切换干员"></div>
+<div class="allshow-grid" id="allShow"></div>
+<div class="footer"><span class="footer-ver">游戏版本 V1.7</span><span class="footer-sep">·</span><span class="footer-src">素材来源：<a class="footer-link" href="https://www.fz.wiki/" target="_blank" rel="noopener" title="点击前往终末地 Wiki">终末地 Wiki</a></span></div>
+
+<div class="mask" id="mask"><div class="panel modal" id="modal"></div></div>
+<div class="attr-tip" id="attrTip"></div>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+const D = window.ENDFIELD_DATA;
+
+/* ---------- 无图版：图片直接引用来源站，加载中/失败时回退到本地阴影图层 ---------- */
+function phImg(src, ph, attrs){
+  let h='<img src="'+(src||'')+'"';
+  if(/^https?:\/\//i.test(src||''))h+=' crossorigin="anonymous"';
+  if(attrs)h+=attrs;
+  if(ph)h+=' data-ph="'+ph+'" style="--ph:url(\''+ph+'\')"';
+  return h+'>';
+}
+function setBgImage(el, src, ph){
+  if(!el)return;
+  if(el.dataset)delete el.dataset.phFail;
+  if(el.classList)el.classList.remove('ph-ok');
+  if(ph){
+    if(el.setAttribute)el.setAttribute('data-ph',ph);
+    if(el.style&&el.style.setProperty)el.style.setProperty('--ph','url("'+ph+'")');
+  }else{
+    if(el.removeAttribute)el.removeAttribute('data-ph');
+    if(el.style&&el.style.removeProperty)el.style.removeProperty('--ph');
+  }
+  if(src)el.src=src; else if(el.removeAttribute)el.removeAttribute('src');
+}
+(function(){
+  if(typeof document==='undefined'||!document.addEventListener)return;
+  document.addEventListener('load',function(e){
+    const t=e.target;
+    if(t&&t.tagName==='IMG'&&t.hasAttribute&&t.hasAttribute('data-ph'))t.classList.add('ph-ok');
+  },true);
+  document.addEventListener('error',function(e){
+    const t=e.target;
+    if(t&&t.tagName==='IMG'&&t.hasAttribute&&t.hasAttribute('data-ph')&&!t.dataset.phFail){
+      t.dataset.phFail='1';
+      const ph=t.getAttribute('data-ph');
+      if(ph){t.classList.remove('ph-ok');t.src=ph;t.style.removeProperty('--ph');}
+    }
+  },true);
+})();
+const SLOTS = [
+  {key:'weapon',lb:'武器',role:'WEAPON',type:'weapon'},
+  {key:'armor',lb:'护甲',role:'ARMOR',type:'护甲'},
+  {key:'gloves',lb:'护手',role:'GLOVES',type:'护手'},
+  {key:'kit1',lb:'配件一',role:'KIT 01',type:'配件'},
+  {key:'kit2',lb:'配件二',role:'KIT 02',type:'配件'},
+];
+const storeKey = 'endfield_loadout_v1';
+const byCnOp = {}, byCnWp = {}, byCnGear = {};
+D.operators.forEach(x=>byCnOp[x.cn]=x);
+D.weapons.forEach(x=>byCnWp[x.cn]=x);
+D.gear.forEach(x=>byCnGear[x.cn]=x);
+
+let state = load();
+let activeSlot = 0; // index into SLOTS
+let filterSet = 'all';
+let prefixOpen = false; // 套组筛选是否展开
+
+function load(){
+  try{
+    const s = JSON.parse(localStorage.getItem(storeKey));
+    if(s && s.plans && s.plans.length){
+      s.plans.forEach(pl=>{ if(pl){ pl.squad=dedupeSquad(pl.squad); if(!pl.loadouts)pl.loadouts={}; } });
+      return s;
+    }
+  }catch(e){}
+  return {plans:[{name:'方案 1',squad:[null,null,null,null],loadouts:{}}],cur:0};
+}
+function save(){ try{localStorage.setItem(storeKey,JSON.stringify(state));}catch(e){} }
+function curPlan(){ return state.plans[state.cur]; }
+function curOp(){ const sq=curPlan().squad; return (activeMember>=0&&activeMember<sq.length) ? (sq[activeMember]||null) : null; }
+let activeMember = 0;
+
+/* ---------- 干员上阵限制：同一干员只能上阵一次；管理员_女 / 管理员_男 属于同一人，也只能选一个 ---------- */
+function opUid(cn){ return String(cn||'').replace(/_[男女]$/,''); }   /* 取干员身份标识（去掉男女变体后缀） */
+function opBaseName(cn){ return opUid(cn); }
+/* 队伍中与该干员身份相同的其它位置下标，没有返回 -1 */
+function squadDupIdx(sq,cn,skip){
+  const u=opUid(cn);
+  if(!u)return -1;
+  for(let i=0;i<sq.length;i++){
+    if(i===skip)continue;
+    if(sq[i]&&opUid(sq[i])===u)return i;
+  }
+  return -1;
+}
+/* 去重：同一身份只保留第一次出现，其余位置清空 */
+function dedupeSquad(sq){
+  sq=Array.isArray(sq)?sq:[null,null,null,null];
+  while(sq.length<4)sq.push(null);
+  sq.length=4;
+  const seen={};
+  for(let i=0;i<4;i++){
+    const cn=sq[i];
+    if(!cn){sq[i]=null;continue;}
+    const u=opUid(cn);
+    if(seen[u]){sq[i]=null;}else{seen[u]=1;}
+  }
+  return sq;
+}
+/* 把干员上阵到当前位；若该干员已在队中其它位置，则与当前位互换，不会出现两个同名/双管理员；
+   点击当前位已选中的同一干员则再次点击取消上阵（空出该位） */
+function pickOperator(cn){
+  if(!cn||!byCnOp[cn])return false;
+  if(activeMember<0||activeMember>=4){toast('请先点击左侧出战队伍选择位置');return false;}
+  const plan=curPlan(), sq=plan.squad;
+  if(sq[activeMember]===cn){
+    sq[activeMember]=null;
+    save();renderAll();
+    toast('已取消上阵「'+opBaseName(cn)+'」');
+    return true;
+  }
+  const dup=squadDupIdx(sq,cn,activeMember);
+  const cur=sq[activeMember]||null;
+  if(dup>=0){
+    sq[dup]=cur;
+    sq[activeMember]=cn;
+    if(cur&&!plan.loadouts[cur])plan.loadouts[cur]={};
+    if(!plan.loadouts[cn])plan.loadouts[cn]={};
+    save();renderAll();
+    toast('「'+opBaseName(cn)+'」已在 0'+(dup+1)+' 位，仅能上阵一个，已与当前位置互换');
+    return true;
+  }
+  sq[activeMember]=cn;
+  if(!plan.loadouts[cn])plan.loadouts[cn]={};
+  save();renderAll();
+  return true;
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function starStr(n){return '★'.repeat(n);}
+function starCls(n){return n===6?'star6':n===5?'star5':'star4';}
+function eqStarCls(n){return n>=6?'eq-star6':n===5?'eq-star5':'star4';}
+
+/* ---------- 武器 / 装备属性 & 套装效果 ---------- */
+const ATTR = (D.attrs && typeof D.attrs==='object') ? D.attrs : {weapons:{},gear:{},suits:{}};
+const ATTR_W = ATTR.weapons || {}, ATTR_G = ATTR.gear || {}, ATTR_S = ATTR.suits || {};
+function gearRowsOf(cn){ return (ATTR_G[cn] && ATTR_G[cn].rows) || []; }
+/* 装备槽位右侧的属性摘要（基础→满强化） */
+function gearCompactHtml(cn){
+  const rows=gearRowsOf(cn);
+  if(!rows.length)return '<div class="at-line"><span>暂无属性</span></div>';
+  return rows.map(r=>{
+    const v=(r.b===r.m||!r.m)?r.b:(r.b+'→'+r.m);
+    return '<div class="at-line" title="'+esc(r.label+' '+v)+'"><span>'+esc(r.label)+'</span><b>'+esc(v)+'</b></div>';
+  }).join('');
+}
+/* 武器槽位右侧的属性摘要：攻击力 + 技能名 */
+function weaponCompactHtml(cn){
+  const a=ATTR_W[cn]||{};
+  let h='<div class="at-line at-main" title="满级攻击力"><span>攻击</span><b>'+esc(a.atk!=null?String(a.atk):'—')+'</b></div>';
+  (a.skills||[]).forEach(s=>{
+    h+='<div class="at-line at-skill" title="'+esc(s.name+'：'+s.desc)+'"><span>'+esc(s.name)+'</span></div>';
+  });
+  return h;
+}
+/* 鼠标悬停时的完整属性卡片 */
+function attrTipHtml(kind, cn){
+  if(kind==='weapon'){
+    const w=byCnWp[cn]||{}, a=ATTR_W[cn];
+    let h='<div class="tt-hd"><b>'+esc(cn)+'</b><span class="tt-star '+starCls(w.star||4)+'">'+starStr(w.star||0)+'</span></div>'+
+      '<div class="tt-sub">'+esc(w.type||'武器')+(a&&a.lv?' · 满级 Lv.'+esc(String(a.lv)):'')+'</div>';
+    if(!a){ return h+'<div class="tt-none">暂无属性数据</div>'; }
+    h+='<div class="tt-stats"><span>攻击力</span><b>'+esc(String(a.atk))+'</b><em>Lv.1 '+esc(String(a.atk1))+' → Lv.'+esc(String(a.lv))+'</em></div>';
+    if(a.skills && a.skills.length){
+      h+='<div class="tt-sec">武器技能<em>满级</em></div>';
+      a.skills.forEach(s=>{
+        h+='<div class="tt-skill"><div class="tt-sk-nm">'+esc(s.name)+(s.pot?'<span class="tt-pot">专属</span>':'')+'</div>'+
+          '<div class="tt-sk-ds">'+esc(s.desc)+'</div></div>';
+      });
+    }
+    return h;
+  }
+  const g=byCnGear[cn]||{}, a=ATTR_G[cn];
+  let h='<div class="tt-hd"><b>'+esc(cn)+'</b><span class="tt-star '+starCls(g.star||4)+'">'+starStr(g.star||0)+'</span></div>'+
+    '<div class="tt-sub">'+esc(g.type||'装备')+(g.prefix?' · '+esc(g.prefix)+'套组':'')+'</div>';
+  const rows=(a&&a.rows)||[];
+  h+='<div class="tt-sec">属性<em>基础 → 满强化</em></div>';
+  if(rows.length){
+    rows.forEach(r=>{
+      const v=(r.b===r.m||!r.m)?r.b:(r.b+' → '+r.m);
+      h+='<div class="tt-row"><span>'+esc(r.label)+'</span><b>'+esc(v)+'</b></div>';
+    });
+  } else h+='<div class="tt-none">暂无属性数据</div>';
+  const su=g.prefix?ATTR_S[g.prefix]:null;
+  if(su){
+    h+='<div class="tt-sec">'+esc(g.prefix)+' · '+esc(String(su.cnt||3))+'件套组效果</div><div class="tt-suit">'+esc(su.desc)+'</div>';
+  }
+  return h;
+}
+function attrTipEl(){ return document.getElementById('attrTip'); }
+function hideAttrTip(){ const el=attrTipEl(); if(el)el.classList.remove('show'); }
+function moveAttrTip(ev){
+  const el=attrTipEl(); if(!el || !el.classList.contains('show'))return;
+  const pad=12, vw=window.innerWidth||document.documentElement.clientWidth||1024, vh=window.innerHeight||document.documentElement.clientHeight||768;
+  const w=el.offsetWidth||330, h=el.offsetHeight||200;
+  let x=(ev.clientX||0)+16, y=(ev.clientY||0)+16;
+  if(x+w>vw-pad) x=(ev.clientX||0)-w-16;
+  if(y+h>vh-pad) y=(ev.clientY||0)-h-16;
+  x=Math.max(pad,Math.min(x,vw-w-pad));
+  y=Math.max(pad,Math.min(y,vh-h-pad));
+  el.style.left=x+'px'; el.style.top=y+'px';
+}
+function showAttrTip(kind, cn, ev){
+  const el=attrTipEl(); if(!el)return;
+  el.innerHTML=attrTipHtml(kind, cn);
+  el.classList.add('show');
+  moveAttrTip(ev||{clientX:0,clientY:0});
+}
+/* 给任意元素绑定属性提示：mouseenter 展示内容，mousemove 跟随，mouseleave 隐藏 */
+function bindAttrTip(el, kind, cn){
+  if(!el || typeof el.addEventListener!=='function')return;
+  el.addEventListener('mouseenter',ev=>showAttrTip(kind, cn, ev));
+  el.addEventListener('mousemove',moveAttrTip);
+  el.addEventListener('mouseleave',hideAttrTip);
+}
+
+/* ---------- render top plan selector ---------- */
+function renderPlans(){
+  const sel=document.getElementById('planSel');sel.innerHTML='';
+  state.plans.forEach((p,i)=>{
+    const o=document.createElement('option');o.value=i;o.textContent=p.name;
+    if(i===state.cur)o.selected=true;sel.appendChild(o);
+  });
+}
+
+/* ---------- render left squad & roster ---------- */
+function renderSquad(){
+  const sq=curPlan().squad, box=document.getElementById('squadSlots');box.innerHTML='';
+  sq.forEach((cn,i)=>{
+    const op=cn?byCnOp[cn]:null;
+    const el=document.createElement('div');
+    el.className='slot'+(i===activeMember?' active':'');
+    el.title = i===activeMember
+      ? (op ? '再次点击取消上阵（该位变空位）' : '当前已选中该出战位')
+      : '点击选中该出战位';
+    el.innerHTML='<span class="pos">0'+(i+1)+'</span>'+
+      (op?'<div class="av">'+phImg(op.icon, op.iconPh)+'</div><div class="info"><div class="nm">'+esc(op.cn)+
+        '</div><div class="sub"><span class="stars '+starCls(op.star)+'">'+starStr(op.star)+'</span><span>'+
+        op.cls+' · '+op.elem+'</span></div></div>'
+       :'<div class="av empty">+</div><div class="info"><div class="nm" style="color:var(--muted)">空位</div><div class="sub">从下方干员库选择</div></div>');
+    /* 点击出战位选中它（高亮并作为当前编辑位）；
+       再次点击当前已选中的位置：该位有干员则取消上阵变空位，仍保持选中以便重新选择 */
+    el.onclick=()=>{
+      if(activeMember===i){
+        const gone=curPlan().squad[i];
+        if(gone){
+          curPlan().squad[i]=null;
+          save();renderAll();
+          toast('已取消上阵「'+opBaseName(gone)+'」');
+        }
+        return;
+      }
+      activeMember=i;renderAll();
+    };
+    box.appendChild(el);
+  });
+}
+function renderRoster(){
+  const box=document.getElementById('roster');box.innerHTML='';
+  const sq=curPlan().squad;
+  D.operators.forEach(op=>{
+    const on = sq[activeMember]===op.cn;
+    const dupIdx = squadDupIdx(sq,op.cn,activeMember);
+    /* 已上阵的干员（包括当前位选中的）都显示所在位号角标 */
+    const posIdx = on ? activeMember : dupIdx;
+    const el=document.createElement('div');
+    el.className='r-cell'+(on?' on':'')+(dupIdx>=0?' used':'');
+    el.title=op.cn+' ('+op.star+'★ '+op.cls+')'+(on?' · 已在当前位（0'+(activeMember+1)+'），再次点击取消上阵'
+      :(dupIdx>=0?' · 已在 0'+(dupIdx+1)+' 位，同一干员只能上阵一个'+(activeMember>=0?'（点击与当前位互换）':'')
+      :(activeMember>=0?' · 点击上阵到当前位':' · 请先点击左侧出战位')));
+    el.innerHTML=phImg(op.icon, op.iconPh, ' loading="lazy"')+
+      (posIdx>=0?'<div class="r-pos">0'+(posIdx+1)+'</div>':'')+
+      '<div class="r-star '+starCls(op.star)+'">'+starStr(op.star)+'</div>';
+    el.onclick=()=>pickOperator(op.cn);
+    box.appendChild(el);
+  });
+}
+
+/* ---------- render center ---------- */
+function getLoadout(){const cn=curOp();return cn?(curPlan().loadouts[cn]||(curPlan().loadouts[cn]={})):{};}
+function renderCenter(){
+  const cn=curOp(), op=cn?byCnOp[cn]:null;
+  const bgImg=document.getElementById('bgImg');
+  const badges=document.getElementById('opBadges');
+  document.getElementById('slots').innerHTML='';
+  if(!op){
+    setBgImage(bgImg,'','');
+    document.getElementById('opCn').textContent='选择干员';
+    badges.innerHTML='';
+    document.getElementById('eqSummary').textContent='';
+    document.getElementById('setChips').innerHTML='<span class="chip">—</span>';
+    document.getElementById('setDesc').innerHTML='';
+    return;
+  }
+  setBgImage(bgImg, op.splash, op.splashPh);
+  document.getElementById('opCn').textContent=op.cn;
+  badges.innerHTML='<span class="badge st '+starCls(op.star)+'">'+starStr(op.star)+'</span>'+
+    '<span class="badge">'+op.cls+'</span><span class="badge">'+op.elem+'</span>'+
+    '<span class="badge">'+op.weapon+'</span>';
+  const lo=getLoadout();
+  let filled=0;
+  SLOTS.forEach((s,idx)=>{
+    const v=lo[s.key], item = s.type==='weapon'?byCnWp[v]:byCnGear[v];
+    if(item)filled++;
+    const el=document.createElement('div');
+    el.className='eslot'+(idx===activeSlot?' sel':'')+(item?' q'+item.star:'');
+    const side = item
+      ? '<div class="side"><div class="attrs">'+(s.type==='weapon'?weaponCompactHtml(item.cn):gearCompactHtml(item.cn))+'</div></div>'
+      : '';
+    el.innerHTML=(item?'':'<span class="role-tag">'+s.lb+'</span>')+
+      (item?'<div class="ico">'+phImg(item.icon, item.iconPh)+'</div>'
+           :'<div class="ico empty">'+ (s.type==='weapon'?'⚔':'◇') +'</div>')+
+      '<div class="meta"><div class="lb">'+s.lb+'</div>'+
+      (item?'<div class="nm">'+esc(item.cn)+'</div><div class="ex"><span class="stars '+eqStarCls(item.star)+'">'+starStr(item.star)+'</span>'+
+        '<span>'+(s.type==='weapon'?item.type:(item.type + ' · '+item.prefix))+'</span></div>'
+           :'<div class="nm" style="color:var(--muted);font-weight:400">未装备</div><div class="ex">点击选择'+s.lb+'</div>')+
+      '</div>'+side;
+    /* 点击槽位选中（高亮并在右侧显示该槽位的装备列表）；
+       再次点击当前已选中的槽位：该槽位已装备则取消装备变未装备，槽位仍保持选中 */
+    el.onclick=()=>{
+      if(activeSlot===idx){
+        if(lo[s.key]){
+          const gone=lo[s.key];
+          delete lo[s.key];save();renderAll();
+          toast('已取消装备：'+gone);
+        }
+        return;
+      }
+      activeSlot=idx;filterSet='all';prefixOpen=false;document.getElementById('onlyFit').checked = (s.type==='weapon');
+      renderAll();
+    };
+    if(item)bindAttrTip(el, s.type==='weapon'?'weapon':'gear', item.cn);
+    document.getElementById('slots').appendChild(el);
+  });
+  document.getElementById('eqSummary').textContent='已装备 '+filled+' / 5';
+  // set bonus detection
+  const cnt={};
+  ['armor','gloves','kit1','kit2'].forEach(k=>{const it=byCnGear[lo[k]];if(it)cnt[it.prefix]=(cnt[it.prefix]||0)+1;});
+  const chips=document.getElementById('setChips');
+  const descEl=document.getElementById('setDesc');
+  const entries=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+  chips.innerHTML = entries.length? entries.map(([p,n])=>'<span class="chip'+(n>=3?' on':'')+'">'+esc(p)+' '+n+'/3'+(n>=3?' ✓':'')+'</span>').join('')
+    :'<span class="chip">未穿戴装备</span>';
+  // 有同前缀 ≥3 件的套装时，在右侧显示该套装属性
+  const activePrefix = entries.filter(x=>x[1]>=3).map(x=>x[0])[0] || null;
+  if(activePrefix){
+    const su=ATTR_S[activePrefix];
+    descEl.innerHTML='<span class="sd-tag">'+esc(activePrefix)+' '+(su&&su.cnt?esc(String(su.cnt)):'3')+'件套组</span>'+
+      (su?esc(su.desc):'<span class="sd-none">暂无该套组效果数据</span>');
+  } else {
+    descEl.innerHTML='';
+  }
+}
+
+/* ---------- render right picker ---------- */
+function pickerList(){
+  const s=SLOTS[activeSlot], cn=curOp(), op=cn?byCnOp[cn]:null;
+  if(!op||!s)return [];
+  let arr = s.type==='weapon'?D.weapons:D.gear.filter(g=>g.type===s.type);
+  const kw=document.getElementById('pkSearch').value.trim().toLowerCase();
+  const kwPy=kw.replace(/\s+/g,'');   /* 拼音搜索时忽略空格，如 "jiu feng" / "jf" */
+  const onlyFit=document.getElementById('onlyFit').checked;
+  arr=arr.filter(x=>{
+    if(kw){
+      const hn=(x.cn||'').toLowerCase(), he=(x.en||'').toLowerCase(), hp=x.prefix||'';
+      const hit = hn.includes(kw) || he.includes(kw) || hp.includes(kw)
+        || (kwPy && ((x.py||'').includes(kwPy) || (x.pyi||'').includes(kwPy)));
+      if(!hit)return false;
+    }
+    if(s.type==='weapon' && onlyFit && op.weapon && x.type!==op.weapon)return false;
+    if(s.type!=='weapon' && filterSet!=='all' && x.prefix!==filterSet)return false;
+    return true;
+  });
+  return arr;
+}
+function renderPicker(){
+  hideAttrTip();
+  const s=SLOTS[activeSlot], cn=curOp(), op=cn?byCnOp[cn]:null;
+  const ready = !!(op && s);
+  document.getElementById('pkEmpty').style.display=ready?'none':'flex';
+  document.getElementById('pkBody').style.display=ready?'flex':'none';
+  if(!ready){document.getElementById('pkTitle').textContent='物品选择';document.getElementById('pkHint').textContent='';return;}
+  document.getElementById('pkTitle').textContent='选择'+s.lb;
+  document.getElementById('pkHint').textContent=op.cn+' · '+s.lb;
+  // filters
+  const fl=document.getElementById('pkFilters');fl.innerHTML='';
+  document.getElementById('onlyFit').parentElement.style.display = s.type==='weapon'?'inline':'none';
+  if(s.type!=='weapon'){
+    const prefixes=[...new Set(D.gear.filter(g=>g.type===s.type).map(g=>g.prefix))].sort();
+    // 默认「全部套组」选中，其余套组收纳，点「展开」再选
+    const allB=document.createElement('button');
+    allB.className='fbtn'+(filterSet==='all'?' on':'');allB.textContent='全部套组';
+    allB.onclick=()=>{filterSet='all';renderPicker();};fl.appendChild(allB);
+    const tog=document.createElement('button');
+    tog.className='fbtn ghost'+(prefixOpen?' on':'');
+    tog.textContent=(prefixOpen?'收起套组 ▲':'展开套组 ▼')+' ('+prefixes.length+')';
+    tog.onclick=()=>{prefixOpen=!prefixOpen;renderPicker();};fl.appendChild(tog);
+    if(prefixOpen){
+      prefixes.forEach(p=>{
+        const b=document.createElement('button');b.className='fbtn'+(filterSet===p?' on':'');b.textContent=p;
+        b.onclick=()=>{filterSet=p;renderPicker();};fl.appendChild(b);
+      });
+    }
+  }
+  const lo=getLoadout();
+  const arr=pickerList();
+  /* 当前选中的（已装备）装备自动排到列表第一位 */
+  const eqCn=lo[s.key];
+  if(eqCn){
+    const pos=arr.findIndex(x=>x.cn===eqCn);
+    if(pos>0){const it=arr.splice(pos,1)[0];arr.unshift(it);}
+  }
+  document.getElementById('pkCount').textContent='共 '+arr.length+' 件';
+  const list=document.getElementById('pkList');list.innerHTML='';
+  arr.forEach(x=>{
+    const equipped = lo[s.key]===x.cn;
+    const fit = s.type==='weapon' && op.weapon===x.type;
+    const el=document.createElement('div');
+    el.className='pk-item'+(equipped?' equipped':'')+' q'+x.star;
+    el.innerHTML=(fit?'<span class="fit">适配</span>':'')+(equipped?'<span class="eq-mark">已装</span>':'')+
+      '<div class="ic'+(s.type==='weapon'&&x.full&&false?' art':'')+'">'+phImg(x.icon, x.iconPh, ' loading="lazy"')+'</div>'+
+      '<div class="nm">'+esc(x.cn)+'</div>'+
+      '<div class="sub">'+(s.type==='weapon'?x.type:x.prefix)+'</div>'+
+      '<div class="star '+eqStarCls(x.star)+'">'+starStr(x.star)+'</div>';
+    bindAttrTip(el, s.type==='weapon'?'weapon':'gear', x.cn);
+    /* 点击一次选中并装备；再次点击同一件（当前已装备的）取消装备 */
+    el.onclick=()=>{
+      hideAttrTip();
+      if(lo[s.key]===x.cn){
+        delete lo[s.key];save();renderAll();
+        toast('已取消装备：'+x.cn);
+      } else {
+        lo[s.key]=x.cn;save();renderAll();
+        toast('已装备：'+x.cn);
+      }
+    };
+    list.appendChild(el);
+  });
+}
+
+/* ---------- showcase top-right avatars (click to switch operator) ---------- */
+function renderShowAvatars(){
+  const box=document.getElementById('showAvatars');box.innerHTML='';
+  const sq=curPlan().squad;
+  const members=sq.map((cn,i)=>({cn,i})).filter(x=>x.cn&&byCnOp[x.cn]);
+  // 队伍有成员时显示队伍头像；队伍为空时回退显示干员库前 8 名，点击即上阵到当前位
+  const list=members.length
+    ? members.map(m=>({op:byCnOp[m.cn],idx:m.i,assign:false}))
+    : D.operators.slice(0,8).map(op=>({op,idx:activeMember,assign:true}));
+  list.forEach(({op,idx,assign})=>{
+    const el=document.createElement('div');
+    el.className='sa'+(!assign&&idx===activeMember?' on':'');
+    el.title=op.cn+'（'+op.star+'★）· 点击切换';
+    el.innerHTML=phImg(op.icon, op.iconPh, ' loading="lazy"')+'<div class="sa-star '+starCls(op.star)+'">'+starStr(op.star)+'</div>';
+    el.onclick=()=>{
+      if(assign){
+        if(activeMember<0)activeMember=0;
+        if(!pickOperator(op.cn))renderAll();
+      } else { activeMember=idx; renderAll(); }
+    };
+    box.appendChild(el);
+  });
+}
+
+function renderAll(){hideAttrTip();renderPlans();renderSquad();renderRoster();renderCenter();renderPicker();renderShowAvatars();}
+
+/* ---------- plan management ---------- */
+document.getElementById('planSel').onchange=e=>{state.cur=+e.target.value;activeMember=0;save();renderAll();};
+document.getElementById('newPlan').onclick=()=>{
+  state.plans.push({name:'方案 '+(state.plans.length+1),squad:[null,null,null,null],loadouts:{}});
+  state.cur=state.plans.length-1;save();renderAll();toast('已新建方案');
+};
+document.getElementById('renPlan').onclick=()=>{
+  modal('重命名方案','<p>输入新的方案名称</p><input id="mIn" class="sel" style="width:100%" value="'+esc(curPlan().name)+'">'+
+    '<div class="row"><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn primary" id="mOk">确定</button></div>',
+    ()=>{document.getElementById('mOk').onclick=()=>{const v=document.getElementById('mIn').value.trim();if(v){curPlan().name=v;save();renderAll();closeModal();}};});
+};
+document.getElementById('delPlan').onclick=()=>{
+  if(state.plans.length<=1){toast('至少保留一个方案');return;}
+  state.plans.splice(state.cur,1);state.cur=Math.max(0,state.cur-1);save();renderAll();toast('已删除方案');
+};
+document.getElementById('resetBtn').onclick=()=>{
+  const cn=curOp();if(!cn){toast('当前位置无干员');return;}
+  curPlan().loadouts[cn]={};save();renderAll();toast('已清空 '+cn+' 的装备');
+};
+
+/* ---------- preset 管理员（仅女管理员一人，沿用其当前预设配装；其余默认配置已删除） ---------- */
+const PRESET = [
+  {op:'管理员_女',weapon:'宏愿',armor:'旧锋装甲·壹型',gloves:'旧锋手甲·壹型',kit1:'旧锋刺刃·壹型',kit2:'碾骨面具'},
+];
+document.getElementById('loadPreset').onclick=()=>{
+  const squad=[],loadouts={};
+  PRESET.forEach(p=>{
+    if(!byCnOp[p.op])return;
+    squad.push(p.op);const lo={};
+    ['weapon','armor','gloves','kit1','kit2'].forEach(k=>{if(p[k])lo[k]=p[k];});
+    loadouts[p.op]=lo;
+  });
+  curPlan().squad=dedupeSquad(squad);curPlan().loadouts=loadouts;activeMember=0;save();renderAll();toast('已载入「管理员」配装（仅女管理员一人）');
+};
+
+/* ---------- 配装码：导出 / 导入（数字+大写字母，紧凑位打包 EF2） ---------- */
+const CODE_TAG='EF2';
+const B36='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const opIdx={}, wpIdx={}, grIdx={};
+D.operators.forEach((x,i)=>opIdx[x.cn]=i);
+D.weapons.forEach((x,i)=>wpIdx[x.cn]=i);
+D.gear.forEach((x,i)=>grIdx[x.cn]=i);
+/* 位宽：干员 63 名 / 武器 127 把 / 装备 511 件以内 */
+const CODE_BITS={op:6,wp:7,gr:9};
+/* 位写入（MSB 优先），首字节 0xE2 作版本标记，避免前导零丢失 */
+function BitWrite(){this.b=[0xE2];this.cur=0;this.n=0;}
+BitWrite.prototype.w=function(v,n){
+  for(let i=n-1;i>=0;i--){
+    this.cur=(this.cur<<1)|((v>>i)&1);
+    if(++this.n===8){this.b.push(this.cur);this.cur=0;this.n=0;}
+  }
+};
+BitWrite.prototype.done=function(){
+  if(this.n)this.b.push(this.cur<<(8-this.n));
+  return new Uint8Array(this.b);
+};
+/* 位读取（从第 2 个字节开始） */
+function BitRead(bytes){this.b=bytes;this.i=1;this.cur=0;this.n=0;}
+BitRead.prototype.r=function(n){
+  let v=0;
+  for(let k=0;k<n;k++){
+    if(!this.n){if(this.i>=this.b.length)throw new Error('eof');this.cur=this.b[this.i++];this.n=8;}
+    v=(v<<1)|((this.cur>>(--this.n))&1);
+  }
+  return v;
+};
+function bytesToB36(bytes){
+  let n=0n;for(const b of bytes)n=(n<<8n)|BigInt(b);
+  let s='';do{s=B36[Number(n%36n)]+s;n/=36n;}while(n>0n);
+  return s;
+}
+function b36ToBytes(str){
+  let n=0n;
+  for(const ch of str){const d=B36.indexOf(ch);if(d<0)throw new Error('bad');n=n*36n+BigInt(d);}
+  const a=[];while(n>0n){a.push(Number(n&255n));n>>=8n;}
+  return new Uint8Array(a.reverse());
+}
+function encodeLoadoutCode(){
+  const plans=state.plans;
+  if(plans.length>63)throw new Error('方案过多');
+  const bw=new BitWrite();
+  bw.w(plans.length,6);
+  bw.w(Math.max(0,Math.min(state.cur|0,plans.length-1)),6);
+  const enc=new TextEncoder();
+  plans.forEach(p=>{
+    let nameBytes=enc.encode(p.name||'方案');
+    if(nameBytes.length>127){
+      let cut='',cn2=0;
+      for(const ch of (p.name||'方案')){const cb=enc.encode(ch);if(cn2+cb.length>127)break;cut+=ch;cn2+=cb.length;}
+      nameBytes=enc.encode(cut);
+    }
+    bw.w(nameBytes.length,7);
+    nameBytes.forEach(b=>bw.w(b,8));
+    const squad=(p.squad||[]).slice(0,4);
+    while(squad.length<4)squad.push(null);
+    squad.forEach(cn=>{
+      const i=(cn&&cn in opIdx)?opIdx[cn]:-1;
+      bw.w(i+1,CODE_BITS.op);
+    });
+    const lo=p.loadouts||{};
+    squad.forEach(cn=>{
+      const v=(cn&&lo[cn])||{};
+      const wi=wpIdx[v.weapon];
+      bw.w(wi===undefined?0:wi+1,CODE_BITS.wp);
+      ['armor','gloves','kit1','kit2'].forEach(k=>{
+        const gi=grIdx[v[k]];
+        bw.w(gi===undefined?0:gi+1,CODE_BITS.gr);
+      });
+    });
+  });
+  return CODE_TAG+bytesToB36(bw.done());
+}
+function decodeLoadoutCode(raw){
+  const t=String(raw||'').trim();
+  if(!t)return {err:'请先粘贴配装码'};
+  const norm=t.replace(/[^0-9A-Za-z]/g,'').toUpperCase();
+  if(norm.indexOf(CODE_TAG)!==0||norm.length<=CODE_TAG.length)return {err:'配装码无效'};
+  try{
+    const bytes=b36ToBytes(norm.slice(CODE_TAG.length));
+    if(bytes.length<2||bytes[0]!==0xE2)return {err:'配装码无效'};
+    const br=new BitRead(bytes);
+    const cnt=br.r(6), curR=br.r(6);
+    if(!cnt)return {err:'配装码无效'};
+    const dec=new TextDecoder();
+    const plans=[];
+    for(let pi=0;pi<cnt;pi++){
+      const nl=br.r(7);
+      const nb=new Uint8Array(nl);
+      for(let i=0;i<nl;i++)nb[i]=br.r(8);
+      const name=dec.decode(nb)||'方案';
+      const squad=[];
+      for(let i=0;i<4;i++){
+        const v=br.r(CODE_BITS.op);
+        squad.push(v>0&&v-1<D.operators.length?D.operators[v-1].cn:null);
+      }
+      const lo={};
+      for(let i=0;i<4;i++){
+        const wi=br.r(CODE_BITS.wp);
+        const wcn=wi>0&&wi-1<D.weapons.length?D.weapons[wi-1].cn:null;
+        const gs=[];
+        for(let g=0;g<4;g++){
+          const gi=br.r(CODE_BITS.gr);
+          gs.push(gi>0&&gi-1<D.gear.length?D.gear[gi-1].cn:null);
+        }
+        const cn=squad[i];
+        if(cn){
+          const v={};
+          if(wcn)v.weapon=wcn;
+          ['armor','gloves','kit1','kit2'].forEach((k,g)=>{if(gs[g])v[k]=gs[g];});
+          lo[cn]=v;
+        }
+      }
+      plans.push({name,squad:dedupeSquad(squad),loadouts:lo});
+    }
+    return {plans,cur:Math.min(Math.max(0,curR),plans.length-1)};
+  }catch(e){return {err:'配装码无效'};}
+}
+document.getElementById('exportBtn').onclick=()=>{
+  const code=encodeLoadoutCode();
+  modal('导出配装码','<p>下面是由数字和大写字母组成的紧凑配装码（EF2 开头），对方在「导入配装码」里粘贴即可还原全部方案与配装。</p>'+
+    '<textarea id="mTa" readonly style="height:120px;word-break:break-all">'+esc(code)+'</textarea>'+
+    '<div class="row"><button class="btn ghost" onclick="closeModal()">关闭</button><button class="btn primary" id="mCopy">复制配装码</button></div>',
+    ()=>{document.getElementById('mCopy').onclick=()=>{
+      const ta=document.getElementById('mTa');ta.select();
+      let ok=false;try{ok=document.execCommand('copy');}catch(e){}
+      if(!ok&&navigator.clipboard){navigator.clipboard.writeText(code).then(()=>toast('已复制到剪贴板'));return;}
+      toast(ok?'已复制到剪贴板':'已全选，请按 Ctrl+C 复制');
+    };});
+};
+document.getElementById('importBtn').onclick=()=>{
+  modal('导入配装码','<p>粘贴导出的配装码（数字+字母，EF2 开头；换行、空格、大小写不影响）。导入后会替换当前全部方案。</p>'+
+    '<textarea id="mTa" placeholder="在此粘贴配装码…" style="word-break:break-all"></textarea>'+
+    '<div class="row"><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn primary" id="mImp">导入</button></div>',
+    ()=>{document.getElementById('mImp').onclick=()=>{
+      const res=decodeLoadoutCode(document.getElementById('mTa').value);
+      if(res.err){toast(res.err);return;}
+      state={plans:res.plans,cur:res.cur};activeMember=0;save();renderAll();closeModal();
+      toast('已导入 '+res.plans.length+' 个方案');
+    };});
+};
+
+/* ---------- modal helpers ---------- */
+function modal(title,html,init){
+  document.getElementById('modal').innerHTML='<h3>'+title+'</h3>'+html;
+  document.getElementById('mask').classList.add('show');
+  if(init)init();
+}
+function closeModal(){document.getElementById('mask').classList.remove('show');}
+document.getElementById('mask').onclick=e=>{if(e.target.id==='mask')closeModal();};
+
+/* ---------- picker events ---------- */
+document.getElementById('pkSearch').oninput=renderPicker;
+document.getElementById('onlyFit').onchange=renderPicker;
+
+/* ---------- responsive topbar height ---------- */
+/* 放不下一行时：标题单独占一栏（整行），按钮全部换到下面 */
+function stackTopbar(){
+  try{
+    const tb=document.querySelector('.topbar');
+    if(!tb||!tb.clientWidth)return;
+    tb.classList.remove('stacked');
+    const cs=typeof getComputedStyle==='function'?getComputedStyle(tb):null;
+    if(!cs||cs.display==='none')return;
+    /* 用真实排版判断：临时强制不换行，看整行最后一个可见元素的右边界是否超出顶栏内容区
+       （比手工累加各块宽度准确，不会把仍有空余的情况误判成需要换行） */
+    const prevWrap=tb.style.flexWrap;
+    tb.style.flexWrap='nowrap';
+    const r=tb.getBoundingClientRect();
+    const limit=r.right-(parseFloat(cs.paddingRight)||0);
+    const kids=[...tb.children].filter(el=>el.getClientRects&&el.getClientRects().length);
+    const last=kids[kids.length-1];
+    const over=last?last.getBoundingClientRect().right>limit+0.5:false;
+    tb.style.flexWrap=prevWrap;
+    if(over)tb.classList.add('stacked');
+  }catch(e){}
+}
+function syncTbh(){
+  stackTopbar();
+  const h=document.querySelector('.topbar').getBoundingClientRect().height;
+  document.documentElement.style.setProperty('--tbh',Math.round(h)+'px');
+}
+
+/* ---------- showcase mode（背景固定中间放大铺满，仅展示模式显示） ---------- */
+let showMode=false;      // 干员展示：单人立绘 + 配装
+let showAllMode=false;   // 全部展示：四人配装 / 武器总览
+const showBtn=document.getElementById('showBtn');
+const showAllBtn=document.getElementById('showAllBtn');
+function renderAllShow(){
+  const box=document.getElementById('allShow');
+  if(!box)return;
+  const sq=curPlan().squad;
+  let html='';
+  sq.forEach((cn,idx)=>{
+    const op=cn?byCnOp[cn]:null;
+    if(!op){
+      html+='<div class="as-card empty"><div class="as-empty">0'+(idx+1)+'<br>空位 · 未选择干员</div></div>';
+      return;
+    }
+    const lo=curPlan().loadouts[cn]||{};
+    let slots='';
+    SLOTS.forEach(s=>{
+      const it=s.type==='weapon'?byCnWp[lo[s.key]]:byCnGear[lo[s.key]];
+      if(it){
+        slots+='<div class="as-slot q'+it.star+'"><span class="as-lb">'+s.lb+'</span>'+
+          '<span class="as-ico">'+phImg(it.icon, it.iconPh, ' loading="lazy"')+'</span>'+
+          '<span class="as-info"><span class="as-inm">'+esc(it.cn)+'</span>'+
+          '<span class="as-iex"><span class="stars '+eqStarCls(it.star)+'">'+starStr(it.star)+'</span>'+
+          '<span>'+esc(s.type==='weapon'?it.type:(it.type+' · '+it.prefix))+'</span></span></span></div>';
+      }else{
+        slots+='<div class="as-slot"><span class="as-lb">'+s.lb+'</span>'+
+          '<span class="as-ico empty">'+(s.type==='weapon'?'⚔':'◇')+'</span>'+
+          '<span class="as-info"><span class="as-inm muted">未装备</span></span></div>';
+      }
+    });
+    html+='<div class="as-card">'+
+      '<div class="as-hero">'+
+      '<div class="as-hd">'+phImg(op.icon, op.iconPh, ' class="as-av" alt=""')+
+      '<div class="as-id"><div class="as-nm">'+esc(op.cn)+'</div>'+
+      '<div class="as-sub"><span class="stars '+starCls(op.star)+'">'+starStr(op.star)+'</span>'+
+      '<span>'+esc(op.cls)+' · '+esc(op.elem)+' · '+esc(op.weapon)+'</span></div></div></div></div>'+
+      '<div class="as-slots">'+slots+'</div></div>';
+  });
+  box.innerHTML=html;
+  fitAllShowCols();
+}
+/* 量出全部展示卡片刚好能完整显示所有文字所需的列宽（不截断省略号），受视口可用宽度限制 */
+let asFitTimer=0;
+function fitAllShowCols(){
+  const box=document.getElementById('allShow');
+  if(!box||!box.classList.contains('allshow-grid'))return;
+  if(!document.body.classList.contains('show-all'))return;
+  try{
+    const cards=[...box.querySelectorAll('.as-card')];
+    if(!cards.length)return;
+    const cs=getComputedStyle(box);
+    const gap=parseFloat(cs.columnGap)||0;
+    const padX=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
+    const cols=(window.innerWidth||1200)<=900?2:4;
+    const avail=box.clientWidth-padX-gap*(cols-1);
+    if(avail<=0)return;
+    /* 先压到很窄测文字的自然宽度，再计算每张卡需要的宽度 */
+    box.style.setProperty('--as-col','120px');
+    const probe=120;
+    let need=140;
+    cards.forEach(card=>{
+      const cr=card.getBoundingClientRect();
+      if(cr.width<2)return;
+      const cardRight=cr.left+probe;
+      card.querySelectorAll('.as-nm,.as-sub,.as-inm,.as-iex').forEach(el=>{
+        const er=el.getBoundingClientRect();
+        if(er.width<1&&!el.scrollWidth)return;
+        const txtRight=er.left+Math.max(el.scrollWidth,er.width);
+        /* 所在区块的内容右边界（卡片右边 - 区块右内边距 - 槽位右内边距 - 边框） */
+        let limit;
+        const slot=el.closest('.as-slot');
+        if(slot){
+          const sr=slot.getBoundingClientRect(),scs=getComputedStyle(slot);
+          limit=sr.right-(parseFloat(scs.paddingRight)||0);
+          const slots=slot.closest('.as-slots');
+          if(slots){const ss=slots.getBoundingClientRect(),sscs=getComputedStyle(slots);
+            limit=Math.min(limit,ss.right-(parseFloat(sscs.paddingRight)||0));}
+        }else{
+          const hero=el.closest('.as-hero');
+          if(hero){const hr=hero.getBoundingClientRect(),hcs=getComputedStyle(hero);
+            limit=hr.right-(parseFloat(hcs.paddingRight)||0);}
+          else limit=cardRight-1;
+        }
+        const req=probe+(txtRight-limit);
+        if(req>need)need=req;
+      });
+    });
+    const maxCol=Math.floor(avail/cols);
+    const colW=Math.max(120,Math.min(Math.ceil(need)+1,maxCol));
+    box.style.setProperty('--as-col',colW+'px');
+  }catch(e){}
+}
+function scheduleFitAllShow(){
+  if(asFitTimer)return;
+  asFitTimer=setTimeout(()=>{asFitTimer=0;fitAllShowCols();},60);
+}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitAllShowCols());
+if(typeof window!=='undefined')window.addEventListener('resize',scheduleFitAllShow);
+/* ---------- 展示页导出图片（canvas 手动重绘当前展示页，不依赖第三方库） ---------- */
+const EXPORT_IMG_CACHE={};
+function loadImgForExport(src){
+  if(!src)return Promise.resolve(null);
+  if(!EXPORT_IMG_CACHE[src])EXPORT_IMG_CACHE[src]=new Promise(res=>{
+    const im=new Image();if(/^https?:\/\//i.test(src))im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src;
+  });
+  return EXPORT_IMG_CACHE[src];
+}
+function expChamfer(ctx,x,y,w,h,c){
+  ctx.beginPath();ctx.moveTo(x+c,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+h-c);
+  ctx.lineTo(x+w-c,y+h);ctx.lineTo(x,y+h);ctx.lineTo(x,y+c);ctx.closePath();
+}
+function expFont(cs){return cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;}
+function expContain(img,x,y,w,h){
+  const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;if(!iw||!ih)return null;
+  const s=Math.min(w/iw,h/ih),dw=iw*s,dh=ih*s;
+  return {x:x+(w-dw)/2,y:y+(h-dh)/2,w:dw,h:dh};
+}
+function expCover(iw,ih,x,y,w,h){
+  const s=Math.max(w/iw,h/ih),dw=iw*s,dh=ih*s;
+  return {x:x+(w-dw)/2,y:y,w:dw,h:dh};
+}
+async function exportShowImage(){
+  const mode=showAllMode?'all':(showMode?'op':null);
+  if(!mode)return;
+  const btn=document.getElementById('exportShow');
+  const oldTxt=btn?btn.textContent:'导出图片';
+  if(btn){btn.disabled=true;btn.textContent='导出中…';}
+  try{
+    /* 导出倍率跟随屏幕像素密度（2x 起步，最高 3x），并开启高质量图像平滑，让装备/武器图标缩小后更清晰 */
+    const W=Math.max(320,window.innerWidth),H=Math.max(240,window.innerHeight);
+    const S=Math.min(3,Math.max(2,window.devicePixelRatio||1));
+    const cv=document.createElement('canvas');cv.width=Math.round(W*S);cv.height=Math.round(H*S);
+    const ctx=cv.getContext('2d');
+    ctx.imageSmoothingEnabled=true;
+    try{ctx.imageSmoothingQuality='high';}catch(e){}
+    ctx.scale(S,S);
+    const rootCS=getComputedStyle(document.body);
+    const V=n=>rootCS.getPropertyValue(n).trim();
+    const drawSpanKids=box=>{
+      [...box.children].forEach(sp=>{
+        const t=(sp.textContent||'').trim();if(!t)return;
+        const r=sp.getBoundingClientRect();if(r.width<1||r.height<1)return;
+        const cs2=getComputedStyle(sp);
+        ctx.font=expFont(cs2);ctx.fillStyle=cs2.color;ctx.textAlign='left';ctx.textBaseline='middle';
+        ctx.fillText(t,r.left,r.top+r.height/2,r.width+1);
+      });
+    };
+    if(mode==='all'){
+      /* ----- 全部展示：全透明背景，组件不画任何底色（卡片/头部/槽位/图标框都只留描边、文字与图像） ----- */
+      const cards=[...document.querySelectorAll('#allShow .as-card')];
+      for(let ci=0;ci<cards.length;ci++){
+        const card=cards[ci],r=card.getBoundingClientRect();
+        if(r.width<2||r.height<2)continue;
+        const empty=card.classList.contains('empty');
+        ctx.save();
+        expChamfer(ctx,r.left,r.top,r.width,r.height,12);ctx.clip();
+        if(empty){
+          ctx.fillStyle=V('--muted');ctx.textAlign='center';ctx.textBaseline='middle';
+          ctx.font='13px '+rootCS.fontFamily;
+          ctx.fillText('0'+(ci+1),r.left+r.width/2,r.top+r.height/2-11);
+          ctx.fillText('空位 · 未选择干员',r.left+r.width/2,r.top+r.height/2+11);
+        }else{
+          const hero=card.querySelector('.as-hero');
+          if(hero){
+            const hr=hero.getBoundingClientRect();
+            ctx.fillStyle=V('--line');ctx.fillRect(hr.left,hr.bottom-1,hr.width,1);
+          }
+          const av=card.querySelector('.as-av');
+          if(av){
+            const ar=av.getBoundingClientRect();
+            const ai=await loadImgForExport(av.currentSrc||av.src);
+            if(ai){
+              const d=expCover(ai.naturalWidth,ai.naturalHeight,ar.left,ar.top,ar.width,ar.height);
+              ctx.save();ctx.beginPath();ctx.rect(ar.left,ar.top,ar.width,ar.height);ctx.clip();
+              ctx.drawImage(ai,d.x,d.y,d.w,d.h);ctx.restore();
+            }
+            ctx.strokeStyle=V('--line2');ctx.lineWidth=1;ctx.strokeRect(ar.left+0.5,ar.top+0.5,ar.width-1,ar.height-1);
+          }
+          const nm=card.querySelector('.as-nm');
+          if(nm){
+            const nr=nm.getBoundingClientRect();
+            ctx.font=expFont(getComputedStyle(nm));ctx.fillStyle=getComputedStyle(nm).color;
+            ctx.textAlign='left';ctx.textBaseline='middle';
+            ctx.fillText((nm.textContent||'').trim(),nr.left,nr.top+nr.height/2,nr.width);
+          }
+          const sub=card.querySelector('.as-sub');if(sub)drawSpanKids(sub);
+          for(const sl of card.querySelectorAll('.as-slot')){
+            const sr=sl.getBoundingClientRect();
+            ctx.strokeStyle=V('--line');ctx.lineWidth=1;ctx.strokeRect(sr.left+0.5,sr.top+0.5,sr.width-1,sr.height-1);
+            const lb=sl.querySelector('.as-lb');
+            if(lb){
+              const lr=lb.getBoundingClientRect(),lcs=getComputedStyle(lb);
+              ctx.font=expFont(lcs);ctx.fillStyle=lcs.color;ctx.textAlign='center';ctx.textBaseline='middle';
+              ctx.fillText((lb.textContent||'').trim(),lr.left+lr.width/2,lr.top+lr.height/2,lr.width+1);
+            }
+            const ic=sl.querySelector('.as-ico');
+            if(ic){
+              const ir=ic.getBoundingClientRect();
+              const is6=sl.classList.contains('q6'),is5=sl.classList.contains('q5');
+              ctx.save();
+              if(is6||is5){ctx.shadowColor=V(is6?'--q6-glow':'--q5-glow');ctx.shadowBlur=is6?10:8;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;}
+              ctx.strokeStyle=is6?V('--q6-bd'):(is5?V('--q5-bd'):V('--line2'));ctx.lineWidth=1;
+              ctx.strokeRect(ir.left+0.5,ir.top+0.5,ir.width-1,ir.height-1);
+              ctx.restore();
+              const im=ic.querySelector('img');
+              if(im){
+                const ii=await loadImgForExport(im.currentSrc||im.src);
+                if(ii){
+                  const f=expContain(ii,ir.left+1,ir.top+1,ir.width-2,ir.height-2);
+                  const snap=v=>Math.round(v*S)/S;
+                  const dx=snap(f.x),dy=snap(f.y),dw=snap(f.x+f.w)-dx,dh=snap(f.y+f.h)-dy;
+                  ctx.save();ctx.imageSmoothingEnabled=true;
+                  try{ctx.imageSmoothingQuality='high';}catch(e){}
+                  ctx.drawImage(ii,dx,dy,dw,dh);ctx.restore();
+                }
+              }else if(ic.classList.contains('empty')){
+                const t=(ic.textContent||'').trim();
+                if(t){const ics=getComputedStyle(ic);ctx.font=expFont(ics);ctx.fillStyle=ics.color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,ir.left+ir.width/2,ir.top+ir.height/2);}
+              }
+            }
+            const inm=sl.querySelector('.as-inm');
+            if(inm){
+              const nr=inm.getBoundingClientRect(),ncs=getComputedStyle(inm);
+              ctx.font=expFont(ncs);ctx.fillStyle=ncs.color;ctx.textAlign='left';ctx.textBaseline='middle';
+              ctx.fillText((inm.textContent||'').trim(),nr.left,nr.top+nr.height/2,nr.width+1);
+            }
+            const iex=sl.querySelector('.as-iex');if(iex)drawSpanKids(iex);
+          }
+        }
+        ctx.restore();
+        expChamfer(ctx,r.left+0.5,r.top+0.5,r.width-1,r.height-1,12);
+        ctx.strokeStyle=V('--line2');ctx.lineWidth=1;ctx.stroke();
+      }
+    }else{
+      /* ----- 干员展示：立绘背景 + 右侧装备槽 + 左下名牌 ----- */
+      ctx.fillStyle=V('--bg');ctx.fillRect(0,0,W,H);
+      const bgImg=document.getElementById('bgImg');
+      if(bgImg&&(bgImg.currentSrc||bgImg.src)){
+        const ii=await loadImgForExport(bgImg.currentSrc||bgImg.src);
+        if(ii&&ii.naturalWidth){
+          const iw=ii.naturalWidth,ih=ii.naturalHeight;
+          const s=Math.min(W/iw,H/ih),dw=iw*s,dh=ih*s;
+          const ox=(W-dw)/2,oy=(H-dh)*0.08;
+          const k=1.32,OrX=W*0.5,OrY=H*0.42;
+          const nx=OrX+(ox-OrX)*k,ny=OrY+(oy-OrY)*k,nw=dw*k,nh=dh*k;
+          ctx.save();ctx.globalAlpha=parseFloat(getComputedStyle(bgImg).opacity)||0.95;
+          ctx.drawImage(ii,nx,ny,nw,nh);ctx.restore();
+        }
+      }
+      const scrim=V('--scrim');
+      if(scrim){
+        ctx.save();ctx.globalAlpha=0.16;
+        const g=ctx.createLinearGradient(0,0,W,0);
+        g.addColorStop(0,'rgba('+scrim+',0.55)');g.addColorStop(0.26,'rgba('+scrim+',0)');
+        g.addColorStop(0.76,'rgba('+scrim+',0)');g.addColorStop(1,'rgba('+scrim+',0.55)');
+        ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore();
+      }
+      for(const el of document.querySelectorAll('body.show-mode .eq-pane .eslot')){
+        const r=el.getBoundingClientRect();if(r.width<2)continue;
+        const is6=el.classList.contains('q6'),is5=el.classList.contains('q5');
+        ctx.save();
+        expChamfer(ctx,r.left+0.5,r.top+0.5,r.width-1,r.height-1,8);
+        if(is6||is5){ctx.shadowColor=V(is6?'--show-q6':'--show-q5');ctx.shadowBlur=is6?22:18;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;}
+        ctx.fillStyle=V('--glass');ctx.fill();
+        ctx.strokeStyle=is6?V('--q6-bd'):(is5?V('--q5-bd'):V('--line2'));ctx.lineWidth=1;ctx.stroke();
+        ctx.restore();
+        const ic=el.querySelector('.ico'),im=ic?ic.querySelector('img'):null;
+        if(im){
+          const ii=await loadImgForExport(im.currentSrc||im.src);
+          if(ii){
+            const ir=ic.getBoundingClientRect(),f=expContain(ii,ir.left,ir.top,ir.width,ir.height);
+            ctx.save();expChamfer(ctx,r.left,r.top,r.width,r.height,8);ctx.clip();
+            ctx.drawImage(ii,f.x,f.y,f.w,f.h);ctx.restore();
+          }
+        }else if(ic){
+          const ics=getComputedStyle(ic),t=(ic.textContent||'').trim();
+          if(t){ctx.font=expFont(ics);ctx.fillStyle=ics.color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,r.left+r.width/2,r.top+r.height/2);}
+        }
+        const nm=el.querySelector('.meta .nm');
+        if(nm){
+          const nr=nm.getBoundingClientRect(),ncs=getComputedStyle(nm);
+          ctx.save();ctx.font=expFont(ncs);ctx.fillStyle=ncs.color;ctx.textAlign='center';ctx.textBaseline='middle';
+          ctx.fillText((nm.textContent||'').trim(),nr.left+nr.width/2,nr.top+nr.height/2,nr.width+1);
+          ctx.restore();
+        }
+      }
+      const opb=document.querySelector('.op-banner');
+      if(opb){
+        const cnEl=opb.querySelector('.cn');
+        if(cnEl){
+          const cr=cnEl.getBoundingClientRect(),ccs=getComputedStyle(cnEl);
+          ctx.save();ctx.font=expFont(ccs);ctx.fillStyle=ccs.color;ctx.textAlign='left';ctx.textBaseline='middle';
+          ctx.fillText((cnEl.textContent||'').trim(),cr.left,cr.top+cr.height/2);
+          ctx.restore();
+        }
+        for(const b of opb.querySelectorAll('.badge')){
+          const br=b.getBoundingClientRect(),bcs=getComputedStyle(b),t=(b.textContent||'').trim();
+          if(br.width<2||!t)continue;
+          ctx.save();
+          ctx.fillStyle=V('--glass');ctx.fillRect(br.left,br.top,br.width,br.height);
+          ctx.strokeStyle=V('--line2');ctx.lineWidth=1;ctx.strokeRect(br.left+0.5,br.top+0.5,br.width-1,br.height-1);
+          ctx.font=expFont(bcs);ctx.fillStyle=bcs.color;ctx.textAlign='center';ctx.textBaseline='middle';
+          ctx.fillText(t,br.left+br.width/2,br.top+br.height/2,br.width);
+          ctx.restore();
+        }
+      }
+    }
+    const blob=await new Promise((res,rej)=>{
+      try{cv.toBlob(b=>b?res(b):rej(new Error('toBlob returned null')),'image/png');}catch(e){rej(e);}
+    });
+    /* 导出文件名：干员展示_干员名（如 干员展示_米米诺） / 全部展示_队伍四人名字首字（如 全部展示_米陈管余） */
+    const opName=(curOp()||'干员');
+    const initials=curPlan().squad.filter(Boolean).map(n=>String(n).charAt(0)).join('')||'空队';
+    const fname=mode==='all'?('全部展示_'+initials+'.png'):('干员展示_'+opName+'.png');
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=fname;
+    document.body.appendChild(a);a.click();
+    setTimeout(()=>{try{a.remove();}catch(e){}URL.revokeObjectURL(url);},2000);
+    toast('已导出图片：'+fname);
+  }catch(e){
+    console.error(e);
+    toast('导出失败：请通过本地预览服务打开页面后再试（直接双击本地文件时浏览器禁止导出图片）');
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent=oldTxt;}
+  }
+}
+function applyShow(){
+  document.body.classList.toggle('show-mode',showMode);
+  document.body.classList.toggle('show-all',showAllMode);
+  showBtn.textContent=showMode?'退出展示':'干员展示';
+  if(showAllBtn)showAllBtn.textContent=showAllMode?'退出展示':'全部展示';
+  if(showAllMode)renderAllShow();
+  syncTbh();
+}
+function exitShow(){showMode=false;showAllMode=false;applyShow();}
+showBtn.onclick=()=>{if(showMode){exitShow();}else{showAllMode=false;showMode=true;applyShow();}};
+if(showAllBtn)showAllBtn.onclick=()=>{if(showAllMode){exitShow();}else{showMode=false;showAllMode=true;applyShow();}};
+const exitShowBtn=document.getElementById('exitShow');
+exitShowBtn.onclick=exitShow;
+const exportShowBtn=document.getElementById('exportShow');
+if(exportShowBtn)exportShowBtn.onclick=exportShowImage;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(showMode||showAllMode))exitShow();});
+window.addEventListener('resize',syncTbh);
+window.addEventListener('load',syncTbh);
+
+/* ---------- theme（全局主题：白色 / 黑色 / 护眼灰 / 米白） ---------- */
+const THEMES=['white','dark','gray','cream'];
+const themeKey='endfield_theme_v1';
+const themeSel=document.getElementById('themeSel');
+function applyTheme(t){
+  if(!THEMES.includes(t))t='dark';
+  if(t==='dark')document.body.removeAttribute('data-theme');
+  else document.body.setAttribute('data-theme',t);
+  if(themeSel)themeSel.value=t;
+  try{localStorage.setItem(themeKey,t);}catch(e){}
+}
+if(themeSel)themeSel.onchange=()=>applyTheme(themeSel.value);
+let savedTheme='dark';
+try{savedTheme=localStorage.getItem(themeKey)||'dark';}catch(e){}
+applyTheme(savedTheme);
+
+syncTbh();
+renderAll();
+</script>
+</body>
+</html>
