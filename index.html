@@ -31,7 +31,7 @@
   --mask:rgba(4,9,14,.78);
   --card-nm:#fff;
   --card-nm-sh:0 1px 4px rgba(0,0,0,.98),0 0 8px rgba(0,0,0,.92),0 0 14px rgba(0,0,0,.8);
-  --eq5:#f2c464; --eq6:#ff7100; --eq6-glow:rgba(255,113,0,.55);
+  --eq5:#f2c464; --eq6:#ff3b4e; --eq6-glow:rgba(255,59,78,.55);   /* 武器星级：5★ 金色，6★ 红色 */
   --q6-bd:rgba(255,113,0,.95); --q6-glow:rgba(255,113,0,.22);
   --q5-bd:rgba(242,196,100,.75); --q5-glow:rgba(242,196,100,.12);
   --q4-bd:rgba(111,183,242,.65);
@@ -69,7 +69,7 @@ body[data-theme="cream"]{
   --mask:rgba(18,40,52,.42);
   --card-nm:#10202b;
   --card-nm-sh:0 1px 3px rgba(255,255,255,.98),0 0 8px rgba(255,255,255,.95),0 0 12px rgba(255,255,255,.85);
-  --eq5:#a87206; --eq6:#d95f00; --eq6-glow:rgba(255,113,0,.35);
+  --eq5:#a87206; --eq6:#d92d3a; --eq6-glow:rgba(217,45,58,.30);   /* 武器星级：5★ 金色，6★ 红色 */
   --q6-bd:rgba(226,98,0,.9); --q6-glow:rgba(255,113,0,.14);
   --q5-bd:rgba(184,134,20,.85); --q5-glow:rgba(242,196,100,.18);
   --q4-bd:rgba(44,120,196,.65);
@@ -211,7 +211,7 @@ select.sel option{background:var(--opt-bg);color:var(--opt-txt)}
 .slot .pos{font-size:10px;color:var(--cyan);position:absolute;top:3px;right:7px;letter-spacing:1px}
 .stars{letter-spacing:1px;font-size:11px}
 .star6{color:var(--star6)}.star5{color:var(--star5)}.star4{color:var(--star4)}
-/* 装备 5★ 金色；武器 6★ 橙色（终末地原色 #ff7100） */
+/* 武器星级：5★ 金色；6★ 红色（带红色光晕） */
 .eq-star5{color:var(--eq5)}
 .eq-star6{color:var(--eq6);text-shadow:0 0 8px var(--eq6-glow)}
 
@@ -344,6 +344,8 @@ select.sel option{background:var(--opt-bg);color:var(--opt-txt)}
 .attr-tip .tt-star.star6{color:var(--star6)}
 .attr-tip .tt-star.star5{color:var(--star5)}
 .attr-tip .tt-star.star4{color:var(--star4)}
+.attr-tip .tt-star.eq-star5{color:var(--eq5)}
+.attr-tip .tt-star.eq-star6{color:var(--eq6);text-shadow:0 0 5px var(--eq6-glow)}
 .attr-tip .tt-sub{font-size:10.5px;color:var(--muted);margin:1px 0 5px}
 .attr-tip .tt-sec{font-size:10.5px;font-weight:700;color:var(--cyan);letter-spacing:1px;margin:7px 0 3px;
   border-top:1px dashed var(--line);padding-top:6px}
@@ -763,7 +765,7 @@ function weaponCompactHtml(cn){
 function attrTipHtml(kind, cn){
   if(kind==='weapon'){
     const w=byCnWp[cn]||{}, a=ATTR_W[cn];
-    let h='<div class="tt-hd"><b>'+esc(cn)+'</b><span class="tt-star '+starCls(w.star||4)+'">'+starStr(w.star||0)+'</span></div>'+
+    let h='<div class="tt-hd"><b>'+esc(cn)+'</b><span class="tt-star '+eqStarCls(w.star||4)+'">'+starStr(w.star||0)+'</span></div>'+
       '<div class="tt-sub">'+esc(w.type||'武器')+(a&&a.lv?' · 满级 Lv.'+esc(String(a.lv)):'')+'</div>';
     if(!a){ return h+'<div class="tt-none">暂无属性数据</div>'; }
     h+='<div class="tt-stats"><span>攻击力</span><b>'+esc(String(a.atk))+'</b><em>Lv.1 '+esc(String(a.atk1))+' → Lv.'+esc(String(a.lv))+'</em></div>';
